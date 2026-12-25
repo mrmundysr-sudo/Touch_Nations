@@ -7,6 +7,7 @@ var focus=0
 var font=ThemeDB.fallback_font
 var points=[]
 var flag_cache={}
+var owner_badges={}
 var dice_start=0
 var dice_duration=0
 var token_bounds=[]
@@ -98,22 +99,40 @@ func project_tile(j:int,card:Rect2):
 	var border=PC[int(g.p(own).color)%4] if own>=0 else Color("#8a8a77")
 	var paper=Color("#f5ebd4") if not frozen else Color("#cedbd8")
 	var body=card.grow(-4)
-	var head=17.0
+	var head=19.0
 	var foot=24.0 if is_project else 20.0
 	var image_box=Rect2(body.position+Vector2(0,head),Vector2(body.size.x,body.size.y-head-foot))
 	draw_rect(Rect2(card.position+Vector2(1,3),card.size),Color("#081926aa"))
 	rounded(card,paper,border,4 if own>=0 else 2,5)
 	draw_rect(Rect2(body.position,Vector2(body.size.x,head)),group.darkened(.25))
-	draw_string(font,body.position+Vector2(3,12),"%02d"%j,HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("#fff5df"))
+	# The deed itself carries its owner's miniature flag, permanently.
+	# Reserve separate header columns for station number, flag and upgrade pips.
+	var number_size=11
+	var number_width=font.get_string_size("%02d"%j,HORIZONTAL_ALIGNMENT_LEFT,-1,number_size).x
+	draw_string(font,body.position+Vector2(2,13),"%02d"%j,HORIZONTAL_ALIGNMENT_LEFT,-1,number_size,Color("#fff5df"))
+	var pip_width=6.0
+	var pip_gap=7.5
+	var pip_left=body.end.x-3-pip_width-2*pip_gap if is_project else body.end.x
 	if is_project:
 		var level=g.level(j)
 		for k in range(3):
-			var z=body.position+Vector2(body.size.x-7-(2-k)*9,head/2)
-			draw_rect(Rect2(z-Vector2(3.3,3.3),Vector2(6.6,6.6)),Color("#ffe39a") if k<level else Color("#243c46"))
-			draw_rect(Rect2(z-Vector2(3.3,3.3),Vector2(6.6,6.6)),Color("#8e632d") if k<level else Color("#eee0bb88"),false,1)
-	elif own>=0:
-		var badge=flag_cache.get(str(g.p(own).name))
-		if badge!=null:draw_texture_rect(badge,Rect2(body.end.x-25,body.position.y+2,22,13),false)
+			var z=Vector2(pip_left+k*pip_gap,body.position.y+(head-pip_width)/2)
+			var pip=Rect2(z,Vector2.ONE*pip_width)
+			draw_rect(pip,Color("#ffe39a") if k<level else Color("#243c46"))
+			draw_rect(pip,Color("#8e632d") if k<level else Color("#eee0bb88"),false,1)
+	if own>=0 and b.kind in ["project","gateway"]:
+		var country=str(g.p(own).name)
+		var tex=flag_cache.get(country)
+		var left=body.position.x+number_width+4
+		var right=pip_left-2 if is_project else body.end.x-3
+		var width=minf(28.0,right-left)
+		var height=15.0
+		var badge=Rect2(Vector2(left+(right-left-width)/2,body.position.y+(head-height)/2),Vector2(width,height))
+		# At very narrow accessibility layouts, anchor the badge just below the
+		# header instead of colliding with station numbers or upgrade markers.
+		if width<15:
+			badge=Rect2(Vector2(body.end.x-24,body.position.y+head+1),Vector2(23,14))
+		owner_badges[j]={"owner":own,"country":country,"texture":tex,"rect":badge,"pip_left":pip_left,"number_right":left-2}
 	if scene_art.has(j):
 		# The illustration is the whole face of the deed, not an icon badge.
 		draw_texture_rect(scene_art[j],image_box,false,Color(0.65,0.75,0.8,1) if frozen else Color.WHITE)
@@ -236,7 +255,7 @@ func small_globe(c:Vector2,r:float):
 func _draw():
 	if g==null or g.s.is_empty() or size.x<300 or size.y<260:return
 	var c=size/2
-	points.clear();tile_polygons.clear();tile_rects.clear();token_bounds.clear()
+	points.clear();tile_polygons.clear();tile_rects.clear();token_bounds.clear();owner_badges.clear()
 	for j in range(36):
 		var card=card_rect(j)
 		tile_rects.append(card)
@@ -303,6 +322,18 @@ func _draw():
 		if flag_cache.has(str(q.name)):draw_texture_rect(flag_cache[str(q.name)],flag_rect,false)
 		var code={"United States":"US","United Kingdom":"UK","Australia":"AU","Brazil":"BR","Canada":"CA","France":"FR","Germany":"DE","India":"IN","Japan":"JP","Mexico":"MX","Nigeria":"NG","South Africa":"ZA"}.get(str(q.name),str(q.name).substr(0,2).to_upper())
 		centered_text(rect.get_center()+Vector2(0,8),code+" "+str(i+1),10,Color("#142a3a"))
+	# Draw the ownership badges last: moving/stacked country pawns can never
+	# conceal the owner recorded on a concession.
+	for j in owner_badges:
+		var badge=owner_badges[j]
+		var r:Rect2=badge.rect
+		draw_rect(r.grow(1),Color("#132b3b"))
+		if badge.texture!=null:
+			draw_texture_rect(badge.texture,r,false)
+		else:
+			draw_rect(r,PC[int(g.p(badge.owner).color)%4])
+			centered_text(r.get_center(),str(badge.country).substr(0,2).to_upper(),10,Color("#142a3a"))
+		draw_rect(r,Color("#fff4dc"),false,1)
 func _gui_input(e):
 	if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
 		for hit in token_bounds:
