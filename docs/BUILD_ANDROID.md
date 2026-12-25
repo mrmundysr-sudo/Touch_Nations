@@ -16,4 +16,6 @@ sha256sum build/Touch-Nations-0.1.0-arm64.apk
 
 Package com.mundymorningstudios.touchnations, version 0.1.0 / 1. Use the arm64 APK on Samsung S26 Ultra. The x86_64 QA preset is solely for emulator testing. Debug-signed non-store test build. No runtime permissions, internet permission absent; optional haptics use standard VIBRATE manifest permission (no runtime prompt).
 
-CI workflow manually triggered, pinned Godot release and verified package digests, JDK 17 and API/build-tools 36. A CI-generated debug key is NOT the persistent local development signing key; CI artifacts are clean-build QA only and cannot update a locally signed build without matching key. Never uninstall a user's app just to update CI. No paid CI use, no store publication.
+CI workflow manually triggered, pinned Godot release and verified package digests, runner preinstalled JDK 17 (patch version logged at build time) and API/build-tools 36. A CI-generated debug key is NOT the persistent local development signing key; CI artifacts are clean-build QA only and cannot update a locally signed build without matching key. Never uninstall a user's app just to update CI. No paid CI use, no store publication.
+
+CI first attempt failed before building: Adoptium API temporarily offline due to security incident. Switched to hosted runner preinstalled JDK 17 instead of retrying that API. The actual game source and released APK are unchanged.
