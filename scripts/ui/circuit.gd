@@ -6,16 +6,15 @@ var g
 var focus=0
 var font=ThemeDB.fallback_font
 var points=[]
-var token_pos=[]
 var flag_cache={}
 var dice_start=0
 var dice_duration=0
 var token_bounds=[]
 var tile_art={}
 var tile_polygons=[]
-var track_center=Vector2.ZERO
-var track_inner=0.0
-var track_outer=0.0
+var tile_rects:Array[Rect2]=[]
+var scene_art={}
+var globe_radius=0.0
 var pulse=0.0
 var animation={}
 var reduced=false
@@ -27,70 +26,15 @@ func _ready():
 			var id="%02d"%j if b.kind=="project" else str(b.kind)
 			var file="res://assets/tiles/"+id+".svg"
 			if ResourceLoader.exists(file):tile_art[j]=load(file)
+			if b.kind=="project":
+				var plate="res://assets/plates/%02d.svg"%j
+				if ResourceLoader.exists(plate):scene_art[j]=load(plate)
 		for q in g.s.players:
 			var file="res://assets/flags/"+str(q.name).replace(" ","_")+".svg"
 			if ResourceLoader.exists(file):flag_cache[str(q.name)]=load(file)
 func _process(dt):
 	pulse+=dt
 	queue_redraw()
-func glyph(pos:Vector2,group:int,col:Color,scale:float):
-	var u=scale
-	match group:
-		0:
-			draw_colored_polygon(PackedVector2Array([pos+Vector2(-10,8)*u,pos+Vector2(-4,-7)*u,pos+Vector2(9,-10)*u,pos+Vector2(5,4)*u]),col)
-			draw_line(pos+Vector2(-8,10)*u,pos+Vector2(6,-5)*u,Color("#f5efcc"),2*u)
-		1:draw_colored_polygon(PackedVector2Array([pos+Vector2(2,-13)*u,pos+Vector2(-9,1)*u,pos+Vector2(-1,1)*u,pos+Vector2(-4,13)*u,pos+Vector2(10,-3)*u,pos+Vector2(2,-3)*u]),col)
-		2:
-			draw_circle(pos,8*u,col)
-			for a in range(8):draw_line(pos+Vector2.from_angle(a*TAU/8)*7*u,pos+Vector2.from_angle(a*TAU/8)*12*u,col,5*u)
-			draw_circle(pos,3*u,Color("#172d41"))
-		3:
-			draw_line(pos+Vector2(-10,0)*u,pos+Vector2(7,0)*u,col,4*u)
-			draw_colored_polygon(PackedVector2Array([pos+Vector2(3,-8)*u,pos+Vector2(12,0)*u,pos+Vector2(3,8)*u]),col)
-		4:
-			for a in range(3):
-				var ps=PackedVector2Array()
-				for k in range(25):
-					var v=Vector2(cos(k*TAU/24)*12,sin(k*TAU/24)*5).rotated(a*PI/3)*u;ps.append(pos+v)
-				draw_polyline(ps,col,1.8*u,true)
-			draw_circle(pos,2.8*u,col)
-		5:
-			var ps=PackedVector2Array()
-			for k in range(10):ps.append(pos+Vector2.from_angle(-PI/2+k*PI/5)*(12 if k%2==0 else 5.5)*u)
-			draw_colored_polygon(ps,col)
-		_:
-			draw_circle(pos,9*u,col,false,2*u,true);draw_circle(pos,3*u,col)
-func miniature(z:Vector2,gid:int,u:float):
-	var col=GC[gid]
-	draw_colored_polygon(PackedVector2Array([z+Vector2(-28,8)*u,z+Vector2(0,-6)*u,z+Vector2(28,8)*u,z+Vector2(0,22)*u]),Color("#27475b"))
-	match gid:
-		0:
-			for k in range(4):
-				draw_line(z+Vector2(-18+k*7,6)*u,z+Vector2(1+k*7,15)*u,col,4*u)
-			glyph(z+Vector2(-6,-8)*u,0,col,u)
-		1:
-			for k in [-12,12]:
-				var center=z+Vector2(k,-12)*u
-				draw_line(center,z+Vector2(k,13)*u,Color("#d6e2dd"),2.5*u)
-				for a in range(3):draw_line(center,center+Vector2.from_angle(a*TAU/3+k)*13*u,col,3*u)
-		2:
-			draw_rect(Rect2(z+Vector2(-16,-5)*u,Vector2(32,20)*u),col)
-			draw_colored_polygon(PackedVector2Array([z+Vector2(-16,-5)*u,z+Vector2(-5,-15)*u,z+Vector2(5,-5)*u,z+Vector2(16,-14)*u,z+Vector2(16,-5)*u]),col.lightened(0.2))
-			draw_rect(Rect2(z+Vector2(10,-22)*u,Vector2(5,20)*u),Color("#ece7d0"))
-		3:
-			draw_rect(Rect2(z+Vector2(-18,3)*u,Vector2(19,10)*u),col)
-			draw_line(z+Vector2(12,8)*u,z+Vector2(12,-20)*u,Color("#f0d48e"),3*u)
-			draw_line(z+Vector2(12,-20)*u,z+Vector2(-17,-20)*u,col,4*u)
-			draw_line(z+Vector2(-13,-20)*u,z+Vector2(-13,-4)*u,col,2*u)
-		4:
-			draw_circle(z+Vector2(0,-1)*u,15*u,col)
-			draw_rect(Rect2(z+Vector2(-15,1)*u,Vector2(30,12)*u),col)
-			glyph(z+Vector2(0,-3)*u,4,Color("#dce5ef"),u*0.85)
-		5:
-			draw_rect(Rect2(z+Vector2(-21,-4)*u,Vector2(42,17)*u),col)
-			draw_colored_polygon(PackedVector2Array([z+Vector2(-22,-4)*u,z+Vector2(0,-22)*u,z+Vector2(22,-4)*u]),col.lightened(.2))
-			glyph(z+Vector2(0,-8)*u,5,Color("#fff0c4"),u*.7)
-	draw_string(font,z+Vector2(-28,36)*u,g.GROUPS[gid],HORIZONTAL_ALIGNMENT_LEFT,-1,12*u,Color("#c7d9df"))
 func draw_die(center:Vector2,face:int,d:float,tilt:float):
 	var style=StyleBoxFlat.new()
 	style.bg_color=Color("#f8eed8");style.set_corner_radius_all(int(d*0.14));style.border_color=Color("#cfac67");style.set_border_width_all(maxi(1,int(d*.035)));style.shadow_color=Color("#071827b0");style.shadow_size=int(d*.09);style.shadow_offset=Vector2(0,d*.08)
@@ -118,172 +62,171 @@ func dice_plate(center:Vector2,r:float):
 		var text="MOVE %d"%[int(g.s.dice[0])+int(g.s.dice[1])]
 		var fs=int(d*.25)
 		draw_string(font,center+Vector2(-font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x/2,d*.85),text,HORIZONTAL_ALIGNMENT_LEFT,-1,fs,Color("#fff0b5"))
-func arc_tile(c:Vector2,a:float,inner:float,outer:float,half:float):
-	var poly=PackedVector2Array()
-	for k in range(5):poly.append(c+Vector2.from_angle(a-half+2*half*k/4.0)*outer)
-	for k in range(4,-1,-1):poly.append(c+Vector2.from_angle(a-half+2*half*k/4.0)*inner)
-	return poly
-func stroke_polygon(poly:PackedVector2Array,col:Color,width:float):
-	var closed=poly.duplicate();closed.append(poly[0]);draw_polyline(closed,col,width,true)
 func centered_text(z:Vector2,t:String,fs:int,col:Color):
 	var w=font.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x
 	draw_string(font,z+Vector2(-w/2,fs*.33),t,HORIZONTAL_ALIGNMENT_LEFT,-1,fs,col)
-func project_tile(j:int,c:Vector2,r:float,scale:float):
-	var a=-PI/2+j*TAU/36
-	var dir=Vector2.from_angle(a)
+func fit_text(z:Vector2,t:String,fs:int,w:float,col:Color):
+	while fs>9 and font.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x>w:fs-=1
+	centered_text(z,t,fs,col)
+func rounded(rect:Rect2,col:Color,rim:Color,weight:int,radius:int=5):
+	var sty=StyleBoxFlat.new()
+	sty.bg_color=col;sty.border_color=rim;sty.set_border_width_all(weight);sty.set_corner_radius_all(radius)
+	draw_style_box(sty,rect)
+func card_rect(j:int)->Rect2:
+	# A continuous folded circuit gives each concession a full rectangular deed.
+	# The four rows snake left-to-right, right-to-left; the west return lane
+	# connects station 35 back to the Assembly (0).
+	var row=int(j/9)
+	var col=j%9 if row%2==0 else 8-j%9
+	var gutter=5.0
+	var edge=22.0
+	var middle=44.0
+	var w=(size.x-2*edge-8*gutter)/9.0
+	var h=(size.y-12-middle-3*gutter)/4.0
+	return Rect2(Vector2(edge+col*(w+gutter),6+row*(h+gutter)+(middle if row>=2 else 0)),Vector2(w,h))
+func project_tile(j:int,card:Rect2):
 	var b=g.board[j];var own=int(g.s.assets[j].owner);var frozen=int(g.s.assets[j].freeze)>0
 	var is_project=b.kind=="project"
-	var group=GC[int(b.group)] if is_project else Color("#c5aa70") if b.kind=="gateway" else Color("#7da0a8")
-	var half=TAU/72-0.009
-	var outer=r*1.092;var inner=r*.715
-	var tile=arc_tile(c,a,inner,outer,half)
-	tile_polygons.append(tile)
-	points.append(c+dir*r)
-	var border=PC[int(g.p(own).color)%4] if own>=0 else Color("#425b69")
-	var paper=Color("#f5edd8").lerp(group,0.18 if is_project else 0.1)
-	if frozen:paper=Color("#b9cbd0")
-	draw_colored_polygon(tile,paper)
-	# Sector-color enamel inlay, independent from the owner's clear border.
-	draw_colored_polygon(arc_tile(c,a,outer-17*scale,outer,half-0.006),group.darkened(.22))
-	if own>=0:
-		stroke_polygon(tile,Color("#203843"),5.1*scale)
-		stroke_polygon(tile,border,3.3*scale)
-	else:stroke_polygon(tile,border,1.8*scale)
-	var art_pos=c+dir*(r*.915)
-	var side=40*scale
-	if tile_art.has(j):
-		draw_texture_rect(tile_art[j],Rect2(art_pos-Vector2(side,side)/2,Vector2(side,side)),false,Color(0.68,0.75,0.80,1) if frozen else Color.WHITE)
-	else:glyph(art_pos,int(b.group),Color("#18364b"),scale)
-	centered_text(c+dir*(outer-8.5*scale),"%02d"%j,maxi(10,int(13*scale)),Color("#fff4dd"))
-	# Each lit brass pip is a development level; actual level 3 remains visible
-	# even if it is dormant. Frozen deeds instead show a blue lock.
-	if frozen:
-		var z=c+dir*(inner+10*scale)
-		var lock_color=Color("#2c5870")
-		draw_arc(z+Vector2(0,-3)*scale,4.5*scale,PI,TAU,10,lock_color,2*scale,true)
-		draw_rect(Rect2(z+Vector2(-6,-3)*scale,Vector2(12,9)*scale),lock_color)
-		draw_circle(z+Vector2(0,1)*scale,1.3*scale,Color("#d4e6eb"))
-	elif is_project and own>=0:
-		var p0=c+dir*(inner+9*scale)
+	var group=GC[int(b.group)] if is_project else Color("#ad905f") if b.kind=="gateway" else Color("#73939b")
+	var border=PC[int(g.p(own).color)%4] if own>=0 else Color("#8a8a77")
+	var paper=Color("#f5ebd4") if not frozen else Color("#cedbd8")
+	var body=card.grow(-4)
+	var head=17.0
+	var foot=24.0 if is_project else 20.0
+	var image_box=Rect2(body.position+Vector2(0,head),Vector2(body.size.x,body.size.y-head-foot))
+	draw_rect(Rect2(card.position+Vector2(1,3),card.size),Color("#081926aa"))
+	rounded(card,paper,border,4 if own>=0 else 2,5)
+	draw_rect(Rect2(body.position,Vector2(body.size.x,head)),group.darkened(.25))
+	draw_string(font,body.position+Vector2(3,12),"%02d"%j,HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("#fff5df"))
+	if is_project:
+		var level=g.level(j)
 		for k in range(3):
-			var z=p0+Vector2((k-1)*8.6*scale,0)
-			draw_rect(Rect2(z-Vector2(3.1,3.1)*scale,Vector2(6.2,6.2)*scale),Color("#e2a73a") if k<g.level(j) else Color("#b7b5a5"))
-			if k<g.level(j):draw_rect(Rect2(z-Vector2(3.1,3.1)*scale,Vector2(6.2,6.2)*scale),Color("#735427"),false,maxf(1,scale))
-		if g.level(j)>g.effective(j):centered_text(c+dir*(inner+19*scale),"Ⅱ",maxi(8,int(9*scale)),Color("#704b23"))
+			var z=body.position+Vector2(body.size.x-7-(2-k)*9,head/2)
+			draw_rect(Rect2(z-Vector2(3.3,3.3),Vector2(6.6,6.6)),Color("#ffe39a") if k<level else Color("#243c46"))
+			draw_rect(Rect2(z-Vector2(3.3,3.3),Vector2(6.6,6.6)),Color("#8e632d") if k<level else Color("#eee0bb88"),false,1)
 	elif own>=0:
-		# Gateways have no development levels: their owner's border is the claim.
-		centered_text(c+dir*(inner+9*scale),"•",maxi(10,int(13*scale)),border.darkened(.25))
-	# A small brass pointer selects the deed without replacing the owner rim.
+		var badge=flag_cache.get(str(g.p(own).name))
+		if badge!=null:draw_texture_rect(badge,Rect2(body.end.x-25,body.position.y+2,22,13),false)
+	if scene_art.has(j):
+		# The illustration is the whole face of the deed, not an icon badge.
+		draw_texture_rect(scene_art[j],image_box,false,Color(0.65,0.75,0.8,1) if frozen else Color.WHITE)
+	else:
+		draw_rect(image_box,Color("#ede3c8").lerp(group,.18))
+		if tile_art.has(j):
+			var side=minf(image_box.size.x,image_box.size.y)
+			draw_texture_rect(tile_art[j],Rect2(image_box.get_center()-Vector2.ONE*side/2,Vector2.ONE*side),false)
+	var text_col=Color("#243d46")
+	var names=["Assembly","Dawnseed Farms","Dispatch","Bluewater Fishery","Market","Verdant Greenhouse","N. Gateway","Sunspire Solar","Breakthrough","Tidal Wind","Contribution","Aurora Grid","E. Gateway","Foundry Works","Dispatch","Modular Works","Market","Skyforge Plant","S. Gateway","Meridian Freight","Breakthrough","Cloudbridge Air","Grant","Horizon Transit","W. Gateway","Lantern Lab","Dispatch","Helix Research","Market","Orbital Lab","Inspection","Prism Studios","Breakthrough","Worldstage","Global Expo","Legacy Pavilion"]
+	var label_text:String=names[j]
+	if is_project and label_text.contains(" "):
+		var words=label_text.split(" ",false,1)
+		fit_text(Vector2(body.get_center().x,body.end.y-17),words[0],12,body.size.x-2,text_col)
+		fit_text(Vector2(body.get_center().x,body.end.y-5),words[1],11,body.size.x-2,text_col)
+	else:fit_text(Vector2(body.get_center().x,body.end.y-9),label_text,12,body.size.x-2,text_col)
+	if frozen:
+		var zz=image_box.position+Vector2(12,12)
+		draw_rect(Rect2(zz-Vector2(9,7),Vector2(18,18)),Color("#1e5268"))
+		draw_arc(zz-Vector2(0,3),4,PI,TAU,12,Color("#e3edf0"),2,true)
+		draw_rect(Rect2(zz-Vector2(5,3),Vector2(10,9)),Color("#e3edf0"))
 	if j==focus:
-		var z=c+dir*(outer+5*scale);var tangent=Vector2.from_angle(a+PI/2)
-		draw_colored_polygon(PackedVector2Array([z+dir*6*scale,z-tangent*5*scale,z+tangent*5*scale]),Color("#fff0a8"))
+		# Selection corners remain independent of the owner's full rim.
+		for corner in [card.position+Vector2(1,1),Vector2(card.end.x-1,card.position.y+1),Vector2(card.position.x+1,card.end.y-1),card.end-Vector2.ONE]:
+			var sx=1 if corner.x<card.get_center().x else -1
+			var sy=1 if corner.y<card.get_center().y else -1
+			draw_line(corner,corner+Vector2(sx*10,0),Color("#fff4ae"),3,true)
+			draw_line(corner,corner+Vector2(0,sy*10),Color("#fff4ae"),3,true)
+func arrow(a:Vector2,b:Vector2):
+	var color=Color("#c2a56d")
+	draw_line(a,b,color,1.5,true)
+	var d=(b-a).normalized()
+	draw_colored_polygon(PackedVector2Array([b,b-d*6+d.orthogonal()*3,b-d*6-d.orthogonal()*3]),color)
+func small_globe(c:Vector2,r:float):
+	draw_circle(c,r+2,Color("#ccb17a"),false,1.5,true)
+	draw_circle(c,r,Color("#255469"))
+	for k in [-0.5,0.0,.5]:
+		var v=k*r;var x=sqrt(r*r-v*v)
+		draw_line(c+Vector2(-x,v),c+Vector2(x,v),Color("#608997"),1,true)
+	draw_arc(c,r*.52,-PI/2,PI/2,24,Color("#608997"),1,true)
+	draw_colored_polygon(PackedVector2Array([c+Vector2(-.8,-.25)*r,c+Vector2(-.45,-.65)*r,c+Vector2(-.13,-.56)*r,c+Vector2(-.2,.14)*r,c+Vector2(-.5,.45)*r]),Color("#89ad91"))
+	draw_colored_polygon(PackedVector2Array([c+Vector2(.1,-.8)*r,c+Vector2(.65,-.38)*r,c+Vector2(.35,.12)*r,c+Vector2(.7,.45)*r,c+Vector2(.2,.7)*r,c+Vector2(-.05,-.14)*r]),Color("#89ad91"))
 func _draw():
-	if g==null or g.s.is_empty():return
+	if g==null or g.s.is_empty() or size.x<300 or size.y<260:return
 	var c=size/2
-	var r=minf(size.x,size.y)*0.449
-	var scale=r/242.0
-	if scale<=0:return
-	draw_circle(c,r*1.12,Color("#0c253b"))
-	draw_circle(c,r*1.105,Color("#b09360"),false,2,true)
-	# A charted fictional globe, hand-drawn polygons and parallel circles.
-	var globe=r*0.685
-	draw_circle(c,globe+6,Color("#d8af5e"),false,4,true)
-	draw_circle(c,globe,Color("#174b66"))
-	for k in range(-2,3):
-		var y=float(k)*globe/3
-		var x=sqrt(maxf(0,globe*globe-y*y))
-		draw_line(c+Vector2(-x,y),c+Vector2(x,y),Color("#33728a"),1,true)
-	for k in [-0.7,-0.35,0.0,0.35,0.7]:
-		var pts=PackedVector2Array()
-		for j in range(33):pts.append(c+Vector2(sin(j*PI/32)*globe*k,cos(j*PI/32)*globe))
-		draw_polyline(pts,Color("#36778e"),1,true)
-	var islands=[[[ -0.73,-0.29],[-0.55,-0.59],[-0.20,-0.62],[-0.11,-0.38],[-0.29,-0.26],[-0.18,0.01],[-0.41,0.14],[-0.51,-0.11]],[[0.12,-0.67],[0.45,-0.62],[0.65,-0.35],[0.46,-0.19],[0.7,0.03],[0.38,0.15],[0.07,-0.1],[-0.04,-0.4]],[[0.22,0.25],[0.55,0.22],[0.62,0.46],[0.23,0.64],[0.04,0.48]],[[-0.51,0.27],[-0.24,0.28],[-0.16,0.61],[-0.38,0.73],[-0.59,0.50]]]
-	for island in islands:
-		var poly=PackedVector2Array()
-		for pt in island:poly.append(c+Vector2(pt[0],pt[1])*globe)
-		draw_colored_polygon(poly,Color("#407d76"))
-		draw_polyline(poly,Color("#80a99a"),1,true)
-	var total=0
-	for j in range(36):total+=g.effective(j)
-	for k in range(mini(total,32)):
-		var q=c+Vector2.from_angle(k*2.39996)*globe*(0.18+0.6*float(k%7)/7)
-		draw_circle(q,2.6*scale,Color("#fce5a3"))
-	draw_circle(c,globe*0.41,Color("#0f2a42"))
-	draw_circle(c,globe*0.41,Color("#e5bd67"),false,2,true)
-	draw_string(font,c+Vector2(-63, -9)*scale,"NEW DAWN",HORIZONTAL_ALIGNMENT_LEFT,-1,20*scale,Color("#fbe5ac"))
-	draw_string(font,c+Vector2(-54, 16)*scale,"WORLD CIRCUIT",HORIZONTAL_ALIGNMENT_LEFT,-1,13*scale,Color("#c0d9e0"))
-	if size.x>r*3.15:
-		for gid in range(6):
-			var x=c.x+(r+74*scale)*(1 if gid>=3 else -1)
-			var y=c.y+((gid%3)-1)*r*0.58
-			miniature(Vector2(x,y),gid,scale*1.25)
-	points.clear();tile_polygons.clear()
-	track_center=c;track_inner=r*.715;track_outer=r*1.092
-	for j in range(36):project_tile(j,c,r,scale)
-	# Large flag-topped embassy pawns inside the station ring. Separate groups
-	# into two rows, so four players on Assembly remain readable.
-	token_bounds.clear()
+	points.clear();tile_polygons.clear();tile_rects.clear();token_bounds.clear()
+	for j in range(36):
+		var card=card_rect(j)
+		tile_rects.append(card)
+		points.append(card.get_center())
+		tile_polygons.append(PackedVector2Array([card.position,Vector2(card.end.x,card.position.y),card.end,Vector2(card.position.x,card.end.y)]))
+	# Brass return lane and arrows make the folded path unambiguous.
+	var west=12.0
+	draw_line(Vector2(west,points[35].y),Vector2(west,points[0].y),Color("#c2a56d"),2,true)
+	arrow(Vector2(west,points[0].y),Vector2(21,points[0].y))
+	arrow(Vector2(21,points[35].y),Vector2(west,points[35].y))
+	for i in [8,17,26]:
+		var x=size.x-12 if i!=17 else 12.0
+		var a=Vector2(x,points[i].y)
+		var b=Vector2(x,points[i+1].y)
+		# Separate the middle-row turn from the west return lane.
+		if i==17:a.x=19;b.x=19
+		arrow(a,b)
+	for j in range(36):project_tile(j,tile_rects[j])
+	globe_radius=17.0
+	var z=Vector2(55,c.y)
+	small_globe(z,globe_radius)
+	draw_string(font,z+Vector2(24,-3),"NEW DAWN",HORIZONTAL_ALIGNMENT_LEFT,-1,17,Color("#f6e2ae"))
+	draw_string(font,z+Vector2(24,14),"WORLD CIRCUIT",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("#aac1c7"))
+	var legend_x=size.x-31
+	for i in range(5,-1,-1):
+		var width=font.get_string_size(g.GROUPS[i],HORIZONTAL_ALIGNMENT_LEFT,-1,11).x
+		draw_rect(Rect2(legend_x-width-12,c.y-5,8,8),GC[i])
+		draw_string(font,Vector2(legend_x-width,c.y+4),g.GROUPS[i],HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("#c6d8d8"))
+		legend_x-=width+21
+	if g.s.dice.size()==2 and (g.s.phase=="move" or (not animation.is_empty() and Time.get_ticks_msec()-int(animation.start)<int(animation.get("duration",950)))):
+		draw_rect(Rect2(Vector2(size.x*.35,c.y-20),Vector2(size.x*.32,40)),Color("#173449"))
+		dice_plate(Vector2(size.x*.51,c.y-5),65.0)
+	# The country flags travel along the exact same station list and stay
+	# upright. Slots reserve only the lower portion of an occupied card.
 	for i in range(g.s.players.size()):
 		var q=g.p(i);var loc=float(q.pos);var lift=0.0
 		if not reduced and animation.get("seat",-1)==i:
 			var t=clampf(float(Time.get_ticks_msec()-int(animation.start))/maxf(1,float(animation.get("duration",950))),0,1)
 			var walk=float(abs(int(animation.steps)))*t
 			var within=fmod(walk,1.0)
-			var step_progress=floor(walk)+smoothstep(0.0,1.0,within)
-			loc=float(animation.from)+signf(float(animation.steps))*step_progress
-			lift=sin(within*PI)*8*scale if t<1.0 else 0.0
-		var ang=-PI/2+loc*TAU/36
-		var dir=Vector2.from_angle(ang)
+			loc=float(animation.from)+signf(float(animation.steps))*(floor(walk)+smoothstep(0,1,within))
+			lift=sin(within*PI)*7 if t<1.0 else 0.0
+		var start=posmod(int(floor(loc)),36)
+		var next=(start+1)%36
+		var tile=tile_rects[start]
+		var here=points[start].lerp(points[next],fposmod(loc,1.0))
+		# Travel along the return lane instead of jumping across the board.
+		if start==35 and fposmod(loc,1.0)>0:
+			var f=fposmod(loc,1.0)
+			here=points[35].lerp(Vector2(12,points[35].y),f*4) if f<.25 else Vector2(12,lerpf(points[35].y,points[0].y,(f-.25)*2)) if f<.75 else Vector2(12,points[0].y).lerp(points[0],(f-.75)*4)
 		var same=[]
 		for k in range(g.s.players.size()):
 			if g.p(k).pos==q.pos:same.append(k)
 		var slot=same.find(i)
-		var per_row=mini(2,same.size())
+		var bw=minf(31.0,(tile.size.x-12)/2.0)
+		var bh=26.0
 		var row=int(slot/2)
-		var column=slot%2
-		var count_this_row=mini(2,same.size()-row*2)
-		var off=(column-(count_this_row-1)/2.0)*39*scale
-		var tangent=Vector2.from_angle(ang+PI/2)
-		var z=c+dir*(r*.60-row*35*scale)+tangent*off-Vector2(0,lift)
-		var chosen=false
-		# A neighboring station can be closer than a flag's width. Test the
-		# real upright rectangle and shift only its presentation, not its lie.
-		var candidates=[z]
-		for depth in [0,1,2]:
-			for sideways in [0,-21,21,-39,39]:
-				candidates.append(c+dir*(r*.60-depth*34*scale)+tangent*sideways*scale-Vector2(0,lift))
-		for candidate in candidates:
-			var bounds=Rect2(candidate-Vector2(18,18)*scale,Vector2(36,34)*scale).grow(1.5*scale)
-			var clash=false
-			for hit in token_bounds:
-				if bounds.intersects(hit.rect.grow(1.5*scale)):clash=true;break
-			if not clash and candidate.distance_to(c)<track_inner-15*scale:
-				z=candidate;chosen=true;break
+		var col=slot%2
+		var count=mini(2,same.size()-row*2)
+		var chip=here+Vector2((col-(count-1)/2.0)*(bw+2),tile.size.y*.12-row*(bh+1)-lift)
+		var rect=Rect2(chip-Vector2(bw,bh)/2,Vector2(bw,bh))
 		var color=PC[int(q.color)%4]
-		# Fine tether preserves the exact station connection for offset flags.
-		draw_line(c+dir*(track_inner-2*scale),z,Color(color,0.78),1.7*scale,true)
-		var rim=Color("#fff1c7") if i==g.actor() else color.darkened(.25)
-		var rect=Rect2(z-Vector2(18,18)*scale,Vector2(36,34)*scale)
 		token_bounds.append({"seat":i,"station":int(q.pos),"rect":rect})
-		var shadow=Rect2(rect.position+Vector2(2,3)*scale,rect.size)
-		draw_rect(shadow,Color("#071523b0"))
-		var coin=StyleBoxFlat.new();coin.bg_color=color;coin.border_color=rim;coin.set_border_width_all(maxi(1,int(2*scale)));coin.set_corner_radius_all(int(5*scale))
-		draw_style_box(coin,rect)
-		var flag_rect=Rect2(rect.position+Vector2(4,4)*scale,Vector2(28,17)*scale)
+		draw_rect(Rect2(rect.position+Vector2(1,2),rect.size),Color("#071523ac"))
+		rounded(rect,color,Color("#fff8dc") if i==g.actor() else color.darkened(.4),2,4)
+		var flag_rect=Rect2(rect.position+Vector2(3,3),Vector2(bw-6,13))
 		if flag_cache.has(str(q.name)):draw_texture_rect(flag_cache[str(q.name)],flag_rect,false)
-		else:
-			draw_rect(flag_rect,Color("#172b3b"));draw_string(font,flag_rect.position+Vector2(8,12)*scale,str(q.name).substr(0,2).to_upper(),HORIZONTAL_ALIGNMENT_LEFT,-1,int(10*scale),Color("#ffffff"))
 		var code={"United States":"US","United Kingdom":"UK","Australia":"AU","Brazil":"BR","Canada":"CA","France":"FR","Germany":"DE","India":"IN","Japan":"JP","Mexico":"MX","Nigeria":"NG","South Africa":"ZA"}.get(str(q.name),str(q.name).substr(0,2).to_upper())
-		draw_string(font,rect.position+Vector2(5,30)*scale,"%s %d"%[code,i+1],HORIZONTAL_ALIGNMENT_LEFT,-1,int(10*scale),Color("#0e2233"))
-		if int(q.claim)>0:draw_rect(rect.grow(3*scale),Color(color,0.65 if reduced else 0.45+0.23*sin(pulse*4)),false,2*scale)
-	dice_plate(c,r)
+		centered_text(rect.get_center()+Vector2(0,8),code+" "+str(i+1),10,Color("#142a3a"))
 func _gui_input(e):
 	if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
 		for hit in token_bounds:
 			if hit.rect.has_point(e.position):
 				focus=int(hit.station);selected.emit(focus);accept_event();return
-		# The complete radial deed, including its outer and inner edges, is tappable.
-		var delta=e.position-track_center
-		if delta.length()>=track_inner-4 and delta.length()<=track_outer+8:
-			var j=posmod(int(round((delta.angle()+PI/2)*36/TAU)),36)
-			focus=j;selected.emit(j);accept_event()
+		for j in range(tile_rects.size()):
+			if tile_rects[j].grow(2).has_point(e.position):
+				focus=j;selected.emit(j);accept_event();return

@@ -21,11 +21,11 @@ func find(node,t,disabled=true):
 	return null
 func grab(name):
 	await process_frame;await process_frame;await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png("res://docs/screenshots/"+name+("-wide" if root.size.x>1400 else "")+".png")
-func tap_station(j,radial:float):
+	root.get_texture().get_image().save_png("res://docs/screenshots/"+"plates-"+name+("-wide" if root.size.x>1400 else "")+".png")
+func tap_station(j,edge:float):
 	var c=u.circuit
 	var e=InputEventMouseButton.new();e.pressed=true;e.button_index=MOUSE_BUTTON_LEFT
-	e.position=c.track_center+Vector2.from_angle(-PI/2+j*TAU/36)*radial
+	e.position=c.tile_rects[j].get_center()+Vector2(edge,0)
 	c._gui_input(e)
 	await process_frame;await RenderingServer.frame_post_draw
 func run():
@@ -49,9 +49,9 @@ func run():
 	for i in range(4):u.g.p(i).pos=[1,7,19,0][i]
 	u.go("game");u.paused=true;await grab("tabletop-owned")
 	var c=u.circuit
-	ck(c.tile_art.size()==36,"all 36 stations have original art")
+	ck(c.tile_art.size()==36 and c.scene_art.size()==18,"all 36 stations have art and 18 full-scene project plates")
 	ck(c.tile_polygons.size()==36,"36 full tile hit polygons")
-	ck(c.track_outer*2>460 and c.track_outer-c.track_inner>70,"full larger radial property areas")
+	ck(c.tile_rects[0].size.x>=50 and c.tile_rects[0].size.y>=76 and c.globe_radius<=20,"large rectangular deeds and small globe")
 	ck(c.token_bounds.size()==4 and c.flag_cache.size()==4,"flags and token positions")
 	var distinct=true
 	for a in range(c.token_bounds.size()):
@@ -70,12 +70,18 @@ func run():
 	u.rebuild();await process_frame;await RenderingServer.frame_post_draw;c=u.circuit
 	ck(str(texts(u)).contains("YOU · United States"),"personal resources")
 	ck(find(u,"Market",false)!=null,"separate market button")
-	await tap_station(1,c.track_outer-3)
+	await tap_station(1,c.tile_rects[1].size.x/2-3)
 	ck(u.inspecting and u.selected==1,"tile outer edge taps correctly")
 	var t=str(texts(u));ck(t.contains("Dawnseed Farms") and t.contains("Owner: United States") and t.contains("Upgrade level 3") and t.contains("Access fee 140C"),"inspector actual ownership level and fee")
 	await grab("tabletop-station")
-	await tap_station(13,u.circuit.track_inner+3)
+	await tap_station(13,-u.circuit.tile_rects[13].size.x/2+3)
 	ck(u.selected==13 and str(texts(u)).contains("FROZEN"),"tile inner edge and frozen status")
+	# Verify every full-card center or edge opens its own underlying station.
+	var every=true
+	for j in range(36):
+		await tap_station(j,-u.circuit.tile_rects[j].size.x/2+4)
+		if not u.inspecting or u.selected!=j:every=false
+	ck(every,"all 36 rectangular station hit areas preserve station identity")
 	u.inspecting=false;u.tab="Board";u.g.auction(17);u.g.s.pending.bid=30;u.g.s.pending.leader=(human+1)%4;u.g.s.pending.bidder=human;u.g.p(human).cash=2;u.rebuild();await grab("tabletop-auction")
 	u.settings.text=2;u.rebuild();await grab("tabletop-auction130");u.settings.text=0;u.rebuild();await process_frame
 	t=str(texts(u));ck(t.contains("You have 2C. Minimum bid: 40C.") and t.contains("short 38C"),"exact affordability explanation")

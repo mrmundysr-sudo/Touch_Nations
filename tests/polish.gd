@@ -25,7 +25,7 @@ func texts(node):
 	return a
 func grab(name):
 	await process_frame;await process_frame;await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png("res://docs/screenshots/"+name+("-wide" if root.size.x>1400 else "")+".png")
+	root.get_texture().get_image().save_png("res://docs/screenshots/"+"plates-"+name+("-wide" if root.size.x>1400 else "")+".png")
 func run():
 	u=load("res://main.tscn").instantiate();root.add_child(u);await process_frame
 	u.settings.sound=false;u.settings.motion=false;u.settings.speed=1;u.settings.intro=true
@@ -36,7 +36,7 @@ func run():
 	u.g.s.turn=human;u.g.start_turn();u.go("game");u.paused=true
 	await grab("polish-board")
 	ck(u.circuit.points.size()==36,"all station hit points")
-	var diameter=u.circuit.points[0].distance_to(u.circuit.points[18])
+	var diameter=u.circuit.tile_rects[8].end.x-u.circuit.tile_rects[0].position.x
 	print("BOARD DIAMETER ",diameter)
 	ck(diameter>420,"larger tabletop on 1280x720")
 	ck(u.circuit.token_bounds.size()==4 and u.circuit.flag_cache.size()==4,"four flag pawns")
