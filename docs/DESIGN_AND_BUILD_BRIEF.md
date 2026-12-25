@@ -84,7 +84,7 @@ On passing 0 clockwise due to a normal dice move: gain 180 C, 1E, 1M and project
 ## 5. Turn state machine
 States: TURN_START → OPTIONAL_MARKET → ROLL → MOVE → RESOLVE_LANDING → RESOLVE_DEBT → MANAGEMENT → END_TURN → ROUND_END when appropriate.
 Persist all relevant substate. One pair of six-sided dice; move their sum clockwise. Doubles give +1K once and NO extra turn, penalty streak or detention rule. Dice must visibly settle before movement, but outcome comes from the seeded rules engine first. Taps cannot reroll or duplicate rewards.
-Optional market at start: at most 2 units total exchanged; per-unit buy E50/M50/K70; sell E20/M20/K30. No buying and selling same resource on the same turn. On market stations, gain +2 additional exchange-unit allowance for this turn and perform exchanges immediately or in management. Extra allowance expires at turn end. Prices are fixed; global events only alter prices when specified (none in v1).
+Market exchanges are available optionally at turn start and during management, sharing a base allowance of at most 2 units total exchanged per turn; per-unit buy E50/M50/K70; sell E20/M20/K30. No buying and selling same resource on the same turn. On market stations, gain +2 additional exchange-unit allowance for this turn and perform exchanges immediately or in management. Extra allowance expires at turn end. Prices are fixed; global events only alter prices when specified (none in v1).
 Landing resolution and mandatory payments happen before discretionary management. Management allows max 2 project upgrades, max 1 research, max 1 trade proposal, max 1 diplomatic action and any legal liquidation/unfreezing. Landing research counts toward the 1-research limit. Landing/purchase/auction/card/goal resolutions do not consume management action limits. End Turn always visible, disabled only until mandatory choices resolve. Inspecting cards never consumes an action.
 
 Pre-roll management is limited to the optional market and debt recovery carried from the last persisted state; no constructing before seeing a fee. Management on the last turn of a round finishes before round-end scoring. Back button pauses/closes an overlay; it never abandons a game without confirmation.
@@ -92,7 +92,7 @@ Pre-roll management is limited to the optional market and debt recovery carried 
 ## 6. Acquisition, auctions, upgrades and treasury
 Unowned project/gateway: buy at printed price if affordable or decline. Declining or inability to buy opens a public ascending auction, including the decliner. Starting bid 20 C, increments 10/20/50, never over spendable cash. Auction order starts with next seat then proceeds cyclically including active seat last; passing permanently exits that auction. After any bid, remaining eligible participants each get a chance; when all others pass, last bidder wins. If everyone passes with no bid, concession remains unowned. There is no auction timer against human players; AI responds within animation budget. No off-turn liquidation to fund a bid. Atomic payment and ownership assignment; no fees on the purchase landing.
 
-Upgrades pay listed C plus resource cost and take effect immediately. No global building supply. Industry II discount and Logistics I discount are defined below. Freeze, group restrictions and caps are checked before spending. If an action fails, no partial charges.
+Upgrades pay listed C plus resource cost and take effect immediately. No global building supply. Economy II and Infrastructure Rush discounts apply only to the C component of upgrade costs. Freeze, group restrictions and caps are checked before spending. If an action fails, no partial charges.
 
 Liquidation at any mandatory debt prompt or management:
 - Sell resources at normal sale prices without exchange caps; same-turn market arbitrage rule still applies.
@@ -116,7 +116,7 @@ Science II: 240C+3K; normal Assembly crossing another +1K, and +2 accumulated P 
 Diplomacy I: 160C+2K; diplomatic action C costs -20 (min 0).
 Diplomacy II: 240C+3K; diplomatic action C costs another -20, and one additional +1P whenever you successfully use Aid Mission (total +4P instead of +3).
 Research grants score per section 10, not recurring Prestige unless explicitly stated.
-No “Industry II” or “Logistics I” separate path exists: wherever implementation refers to construction discount it means Economy II; there is no resource-cost discount. This explicit correction prevents inventing undeclared tech trees.
+There are exactly three research paths; research and headline discounts never reduce resource costs.
 
 Diplomatic actions, max 1 per own turn:
 - Aid Mission: pay 90C+1M → gain 3P (4P with Diplomacy II).
