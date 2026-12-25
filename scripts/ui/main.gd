@@ -36,6 +36,37 @@ var offer_take={}
 var sound_player:AudioStreamPlayer
 var scroll_y=0
 var move_animation={}
+var dice_started=0
+var dice_duration=0
+var move_until=0
+var inspecting=false
+var resource_seat=-1
+var resource_game_seed=""
+var animation_balances=[]
+func own_seat():
+	if str(g.s.seed)!=resource_game_seed:
+		resource_game_seed=str(g.s.seed);resource_seat=-1
+	if g.p(g.active()).ai==0:resource_seat=g.active()
+	if g.s.phase in ["auction","trade"] and g.p(g.actor()).ai==0:resource_seat=g.actor()
+	if resource_seat<0 or resource_seat>=g.s.players.size() or g.p(resource_seat).ai!=0:
+		for k in range(g.s.players.size()):
+			if g.p(k).ai==0:resource_seat=k;break
+	if resource_seat<0:resource_seat=g.active()
+	return resource_seat
+func moving_visual():return not settings.motion and Time.get_ticks_msec()<move_until
+func roll_length():
+	if settings.motion:return 40
+	if g.p(g.actor()).ai>0:return [850,850,430,40][clampi(int(settings.speed),0,3)]
+	return 850
+func move_length():
+	if settings.motion:return 0
+	if g.p(g.actor()).ai>0:return [920,920,460,0][clampi(int(settings.speed),0,3)]
+	return 1050
+func inspect_station(j:int):
+	selected=j;inspecting=true;rebuild()
+func open_tab(t:String):
+	inspecting=false;tab=t;rebuild()
+
 const PROMPTS=["Your country begins on equal footing. Credits fund projects; Energy, Materials and Knowledge help them grow.","Roll to explore the World Circuit. Doubles award Knowledge, then your turn continues normally.","Secure an open project. Visitors pay its access fee, and crossing the Assembly collects its resources.","Upgrade to strengthen your economy. A complete sector unlocks its highest development level.","Build influence with research, public goals and diplomatic projects.","Reach the leadership target, complete a sector, unlock advanced research, then hold your claim for one full round."]
 func _ready():
 	settings=Store.settings()
@@ -117,7 +148,7 @@ func home():
 		else:reset_setup();go("setup"))
 	var test=Game.new();var valid=Store.load_into(test)
 	button(v,"Continue",func():
-		if Store.load_into(g):tutor=false;selected=int(g.p(g.active()).pos);last_actor=-1;tab="Board";go("results" if g.s.phase=="results" else "game"),not valid)
+		if Store.load_into(g):tutor=false;selected=int(g.p(g.active()).pos);last_actor=-1;tab="Board";inspecting=false;resource_seat=-1;move_until=0;move_animation={};dice_duration=0;go("results" if g.s.phase=="results" else "game"),not valid)
 	button(v,"Tutorial",start_tutorial)
 	button(v,"How to Play",func():return_screen="home";go("rules"))
 	button(v,"Settings",func():return_screen="home";go("settings"))
@@ -162,7 +193,7 @@ func begin_game():
 		if q.ai==0:n+=1
 	if n==0:popup("Choose at least one local human.");return
 	g.start(setup_seats.slice(0,setup_count),setup_mode,int(setup_seed) if setup_seed.is_valid_int() else int(Time.get_unix_time_from_system()*1000)%2147483647)
-	tutor=false;tab="Board";selected=0;last_actor=-1;handoff=false
+	tutor=false;tab="Board";selected=0;last_actor=-1;handoff=false;inspecting=false;resource_seat=-1;move_until=0;move_animation={};dice_duration=0
 	save()
 	if not settings.intro:intro=0;go("intro")
 	else:go("game")
@@ -182,7 +213,7 @@ func start_tutorial():
 		var q=g.s.players[0];g.s.players[0]=g.s.players[1];g.s.players[1]=q
 	var old=g.rng.state;var d=g.rng.randi_range(1,6)+g.rng.randi_range(1,6);g.rng.state=old
 	g.p(0).pos=posmod(1-d,36);g.s.rng=str(old)
-	tab="Board";selected=int(g.p(0).pos);last_actor=-1;handoff=false;go("game")
+	tab="Board";selected=int(g.p(0).pos);last_actor=-1;handoff=false;inspecting=false;resource_seat=0;move_until=0;move_animation={};dice_duration=0;go("game")
 func save():
 	if not tutor and not g.s.is_empty():Store.save(g.snapshot())
 func play_sfx(t:String):
@@ -196,13 +227,26 @@ func play_sfx(t:String):
 		var v=int((r.randf_range(-1,1)*0.6+sin(i*0.037)*0.4)*env*12000);data.append(v&255);data.append((v>>8)&255)
 	wav.data=data;sound_player.stream=wav;sound_player.play()
 func commit(a:Dictionary,id:int):
-	if busy or handoff or g.s.phase=="results":return
-	busy=true;var old=g.actor();var prior=int(g.p(g.active()).pos);var mover=g.active()
+	if busy or handoff or g.s.phase=="results" or moving_visual():return
+	# A physical roll always finishes its presentation before a manual/automatic move.
+	if a.t=="move" and not settings.motion and dice_started>0 and Time.get_ticks_msec()-dice_started<dice_duration:return
+	busy=true;var old=g.actor();var prior=int(g.p(g.active()).pos);var mover=g.active();var duration=move_length();var roll_time=roll_length()
+	var pre=[]
+	if a.t in ["move","card"]:
+		for k in range(g.s.players.size()):
+			var q=g.p(k);pre.append({"name":q.name,"color":q.color,"cash":q.cash,"r":q.r.duplicate(),"p":q.p,"lp":g.score(k)})
 	if g.dispatch(a,id):
+		if g.p(old).ai==0:inspecting=false
+		if a.t=="roll":dice_started=Time.get_ticks_msec();dice_duration=roll_time
 		play_sfx(str(a.t));save()
-		if a.t=="move":
-			selected=int(g.p(g.active()).pos)
-			move_animation={"seat":mover,"from":prior,"steps":int(g.s.dice[0])+int(g.s.dice[1]),"start":Time.get_ticks_msec()}
+		if a.t=="roll":tab="Board"
+		if a.t=="move" or (a.t=="card" and int(g.p(mover).pos)!=prior):
+			selected=int(g.p(mover).pos)
+			var steps=int(g.s.dice[0])+int(g.s.dice[1]) if a.t=="move" else -3
+			move_animation={"seat":mover,"from":prior,"steps":steps,"start":Time.get_ticks_msec(),"duration":duration}
+			move_until=Time.get_ticks_msec()+duration
+			animation_balances=pre
+			dice_started=0
 		if settings.haptic and OS.has_feature("mobile") and a.t in ["roll","buy","upgrade","accept"]:Input.vibrate_handheld(24)
 		if a.t in ["buy","upgrade","research","dip","accept","end"]:tab="Board" if a.t=="end" else tab
 		if tutor:
@@ -221,80 +265,111 @@ func commit(a:Dictionary,id:int):
 			var humans=0
 			for q in g.s.players:
 				if q.ai==0:humans+=1
-			if g.actor()!=old and g.p(g.actor()).ai==0 and humans>1:handoff=true
+			if g.actor()!=old and g.p(g.actor()).ai==0:
+				inspecting=false
+				if humans>1:handoff=true
 		timer=0.0
 	busy=false;rebuild()
 func _process(dt):
 	if screen!="game" or paused or handoff or busy or g.s.is_empty():return
+	if move_until>0:
+		if moving_visual():return
+		move_until=0;animation_balances=[];timer=0;rebuild()
 	timer+=dt
 	if g.s.phase=="move":
-		if timer>=(0.06 if settings.motion or (g.p(g.actor()).ai>0 and settings.speed==3) else 0.3 if g.p(g.actor()).ai>0 and settings.speed==2 else 0.6):commit(g.action("move","Move"),int(g.s.serial))
+		if timer>=float(dice_duration if dice_duration>0 else roll_length())/1000.0:commit(g.action("move","Move"),int(g.s.serial))
 	elif g.p(g.actor()).ai>0:
 		if timer>=[0.0,0.32,0.16,0.0][clampi(int(settings.speed),0,3)]:
 			var a=g.ai_action()
 			if not a.is_empty():commit(a,int(g.s.serial))
 func game_screen():
-	var h=box(root,false);label(h,"TOUCH NATIONS  /  NEW DAWN",22,BRASS)
-	label(h,"Round %d / %d  ·  Target %d"%[g.s.round,g.s.limit,g.s.target],18)
-	var pause_btn=button(h,"Pause",func():go("pause"));pause_btn.size_flags_horizontal=Control.SIZE_SHRINK_END;pause_btn.custom_minimum_size.x=130
-	var seats=box(root,false)
+	var h=box(root,false);label(h,"TOUCH NATIONS",21,BRASS)
+	label(h,"Round %d/%d  ·  Goal %d LP"%[g.s.round,g.s.limit,g.s.target],18)
+	var spacer=Control.new();spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL;h.add_child(spacer)
+	if g.p(g.actor()).ai>0:
+		var skip=button(h,"Fast AI",func():settings.speed=3;Store.write_settings(settings);timer=99;move_until=0;move_animation={};animation_balances=[];dice_duration=40;rebuild());skip.size_flags_horizontal=Control.SIZE_SHRINK_END
+	var pause_btn=button(h,"Pause",func():go("pause"));pause_btn.size_flags_horizontal=Control.SIZE_SHRINK_END;pause_btn.custom_minimum_size.x=100
+	var seats=box(root,false);seats.add_theme_constant_override("separation",6)
 	for i in range(g.s.players.size()):
-		var p=g.p(i);var q=panel(seats);q.get_parent().size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		var title_row=box(q,false)
+		var p=g.p(i);var q=panel(seats);q.get_parent().size_flags_horizontal=Control.SIZE_EXPAND_FILL;q.add_theme_constant_override("separation",3)
+		var sb=StyleBoxFlat.new();sb.bg_color=Color("#28465e") if i==g.actor() else PANEL;sb.set_corner_radius_all(9);sb.set_border_width_all(2 if i==g.actor() else 1);sb.border_color=Circuit.PC[int(p.color)] if i==g.actor() else Color("#39556b")
+		sb.content_margin_left=8;sb.content_margin_right=8;sb.content_margin_top=5;sb.content_margin_bottom=5;q.get_parent().add_theme_stylebox_override("panel",sb)
+		var title_row=box(q,false);title_row.add_theme_constant_override("separation",5)
 		var badge_path="res://assets/flags/"+str(p.name).replace(" ","_")+".svg"
 		if ResourceLoader.exists(badge_path):
 			var badge=TextureRect.new();badge.texture=load(badge_path);badge.custom_minimum_size=Vector2(32,20);badge.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;badge.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;title_row.add_child(badge)
-		var nm=label(title_row,("%s "%("▶" if i==g.actor() else ""))+str(p.name),18,Circuit.PC[int(p.color)])
+		var nm=label(title_row,("%s "%("▶" if i==g.actor() else ""))+str(p.name),16,Circuit.PC[int(p.color)])
 		nm.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;nm.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		label(q,"%dC  ·  %d LP%s"%[p.cash,g.score(i),"  ◆ CLAIM" if p.claim>0 else ""],18)
+		var view=animation_balances[i] if moving_visual() and animation_balances.size()>i else {"cash":p.cash,"lp":g.score(i)}
+		label(q,"%dC · %d LP%s"%[view.cash,view.lp," ◆ CLAIM" if p.claim>0 else ""],16)
 	if handoff:
 		label(root,"Pass the device to "+str(g.p(g.actor()).name),34,BRASS)
 		button(root,"Ready",func():handoff=false;timer=0;rebuild());return
-	if tutor:label(root,"Mira Vale · Tutorial %d/6  •  "%[tutorial_step+1]+PROMPTS[tutorial_step],17,BRASS)
-	var nav=box(root,false)
-	for t in ["Board","Nation","Diplomacy","Chronicle"]:button(nav,t,func():tab=t;rebuild(),t==tab)
-	button(nav,"Stations",func():go("stations"))
-	if g.p(g.actor()).ai>0:button(nav,"Skip AI",func():settings.speed=3;Store.write_settings(settings);timer=99)
-	body=box(root,false);body.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	var lp=panel(body);lp.get_parent().size_flags_horizontal=Control.SIZE_EXPAND_FILL;lp.get_parent().size_flags_stretch_ratio=1.15
-	circuit=Circuit.new();circuit.g=g;circuit.focus=selected;circuit.animation=move_animation;circuit.reduced=settings.motion;circuit.custom_minimum_size=Vector2(380,300);circuit.size_flags_horizontal=Control.SIZE_EXPAND_FILL;circuit.size_flags_vertical=Control.SIZE_EXPAND_FILL;lp.add_child(circuit);circuit.selected.connect(func(j):selected=j;rebuild())
-	var q=g.p(g.active());var tray=box(lp,false);label(tray,"E %d  ·  M %d  ·  K %d  ·  P %d"%[q.r[0],q.r[1],q.r[2],q.p],23,BRASS)
-	var inc=g.income(g.active());label(lp,"Next Assembly: +%dC  +%dE  +%dM  +%dK"%[inc.c,inc.r[0],inc.r[1],inc.r[2]],17,MUTED)
+	if tutor:label(root,"Mira Vale · Tutorial %d/6  •  "%[tutorial_step+1]+PROMPTS[tutorial_step],16,BRASS)
+	body=box(root,false);body.size_flags_vertical=Control.SIZE_EXPAND_FILL;body.add_theme_constant_override("separation",8)
+	var lp=panel(body);lp.get_parent().size_flags_horizontal=Control.SIZE_EXPAND_FILL;lp.get_parent().size_flags_stretch_ratio=1.65
+	lp.add_theme_constant_override("separation",4)
+	# The ring gets the whole left workspace rather than sharing a navigation row.
+	circuit=Circuit.new();circuit.g=g;circuit.focus=selected;circuit.animation=move_animation;circuit.reduced=settings.motion;circuit.dice_start=dice_started;circuit.dice_duration=dice_duration;circuit.custom_minimum_size=Vector2(380,280);circuit.size_flags_horizontal=Control.SIZE_EXPAND_FILL;circuit.size_flags_vertical=Control.SIZE_EXPAND_FILL;lp.add_child(circuit);circuit.selected.connect(inspect_station)
+	var you=own_seat();var q=animation_balances[you] if moving_visual() and animation_balances.size()>you else g.p(you)
+	var tray=box(lp,false);tray.name="PersonalResourceTray";tray.add_theme_constant_override("separation",8)
+	var owner_label=label(tray,"YOU · "+str(q.name),17,Circuit.PC[int(q.color)]);owner_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL;owner_label.clip_text=true
+	label(tray,"%dC     E %d   M %d   K %d   P %d"%[q.cash,q.r[0],q.r[1],q.r[2],q.p],19,BRASS)
+	var inc=g.income(you);label(lp,"Your next Assembly: +%dC  +%dE  +%dM  +%dK"%[inc.c,inc.r[0],inc.r[1],inc.r[2]],15,MUTED)
 	right=panel(body);right.get_parent().size_flags_horizontal=Control.SIZE_EXPAND_FILL;right.get_parent().size_flags_stretch_ratio=1.0
-	label(right,str(g.p(g.actor()).name).to_upper()+"  ·  "+phase_name(),21,BRASS)
-	if int(g.s.headline)>=0:label(right,"HEADLINE  ·  "+g.headlines[int(g.s.headline)],16,MUTED)
-	if settings.advisor and not tutor and g.p(g.actor()).ai==0 and g.s.phase=="debt":label(right,"Mira Vale: A setback changes your plan. It does not end your nation.",16,BRASS)
+	right.add_theme_constant_override("separation",6)
+	var nav1=box(right,false);nav1.add_theme_constant_override("separation",5)
+	for t in ["Board","Nation","Market"]:button(nav1,t,func():open_tab(t),not inspecting and t==tab)
+	var nav2=box(right,false);nav2.add_theme_constant_override("separation",5)
+	var diplomacy_tab=button(nav2,"Diplomacy",func():open_tab("Diplomacy"),not inspecting and tab=="Diplomacy");diplomacy_tab.add_theme_font_size_override("font_size",mini(21,int(root.theme.default_font_size)))
+	button(nav2,"Log",func():open_tab("Chronicle"),not inspecting and tab=="Chronicle")
+	button(nav2,"Stations",func():go("stations"))
+	label(right,str(g.p(g.actor()).name).to_upper()+" · "+("MOVING…" if moving_visual() else phase_name()),19,BRASS)
+	if int(g.s.headline)>=0:label(right,"HEADLINE · "+g.headlines[int(g.s.headline)],15,MUTED)
 	var v=scroll(right)
-	if g.s.phase not in ["roll","manage"]:
-		mandatory(v)
+	if inspecting:
+		label(v,"STATION DETAILS",16,BRASS);station_card(v,selected)
+		button(v,"Back to turn",func():inspecting=false;rebuild())
+	elif moving_visual():
+		if g.s.dice.size()==2:label(v,"Dice %d + %d · %d stations"%[g.s.dice[0],g.s.dice[1],g.s.dice[0]+g.s.dice[1]],23,BRASS)
+		label(v,"Travelling to "+str(g.board[int(g.p(g.active()).pos)].name),20)
+	elif g.s.phase not in ["roll","manage"]:
+		if tab=="Market" and g.s.phase!="move":market_panel(v)
+		else:mandatory(v)
 	else:
 		match tab:
 			"Board":board_panel(v)
 			"Nation":nation(v)
+			"Market":market_panel(v)
 			"Diplomacy":diplomacy(v)
 			"Chronicle":chronicle(v)
-	if g.s.phase=="manage":
+	if moving_visual():button(right,"Moving · please wait",func():pass,true)
+	elif g.s.phase=="manage":
 		button(right,"END TURN",func():commit(g.action("end","End Turn"),int(g.s.serial)),g.p(g.actor()).ai>0)
 	elif g.s.phase=="roll":
 		button(right,"ROLL DICE",func():commit(g.action("roll","Roll dice"),int(g.s.serial)),g.p(g.actor()).ai>0)
 	else:button(right,"End Turn · resolve first",func():pass,true)
 	if tutor and tutorial_step>=5:button(right,"Finish tutorial",func():tutor=false;go("home"))
 func phase_name():
-	return {"roll":"READY TO ROLL","move":"DICE SETTLED","buy":"OPEN CONCESSION","auction":"WORLD AUCTION","debt":"DEBT RECOVERY","waiver":"ACCESS FEE","assembly":"ASSEMBLY","card":"WORLD EVENT","choice":"DELEGATION CHOICE","trade":"TRADE OFFER","manage":"DEVELOP YOUR NATION"}.get(g.s.phase,g.s.phase)
+	return {"roll":"READY TO ROLL","move":"ROLLING DICE","buy":"OPEN CONCESSION","auction":"WORLD AUCTION","debt":"DEBT RECOVERY","waiver":"ACCESS FEE","assembly":"ASSEMBLY","card":"WORLD EVENT","choice":"DELEGATION CHOICE","trade":"TRADE OFFER","manage":"DEVELOP YOUR NATION"}.get(g.s.phase,g.s.phase)
 func station_card(v:Node,j:int):
 	var b=g.board[j];var a=g.s.assets[j]
 	label(v,"%02d  ·  %s"%[j,b.name],25,CREAM)
 	if b.kind in ["project","gateway"]:
 		var owner="Unowned" if a.owner<0 else str(g.p(int(a.owner)).name)
-		label(v,("Gateway" if b.kind=="gateway" else g.GROUPS[int(b.group)])+"  ·  "+owner,20,BRASS)
-		label(v,"Price %dC  ·  Access fee %dC%s"%[b.price,g.fee(j) if a.owner>=0 else (25 if b.kind=="gateway" else b.fee),"  ·  FROZEN" if a.freeze>0 else ""])
-		if b.kind=="project":label(v,"Level %d (effective %d)  ·  Produce %d%s on crossing"%[g.level(j),g.effective(j),0 if a.freeze>0 else 1+g.effective(j),g.RES[int(b.resource)]],18,MUTED)
-	else:label(v,{"assembly":"180C, Energy, Materials and project production on a normal crossing. Landing: one discounted research action.","dispatch":"Draw a Dispatch event.","breakthrough":"Draw a Breakthrough event.","market":"Two extra exchange units this turn.","tax":"70C contribution.","grant":"100C or two resources.","inspection":"50C or 1K.","expo":"60C + 1K for 4P or 40C."}.get(b.kind,""),19)
+		label(v,("Gateway" if b.kind=="gateway" else g.GROUPS[int(b.group)])+"  ·  Owner: "+owner,20,BRASS)
+		label(v,"Price %dC  ·  %s %dC%s"%[b.price,"Access fee" if a.owner>=0 else "Base fee if bought",g.fee(j) if a.owner>=0 else (25 if b.kind=="gateway" else b.fee),"  ·  FROZEN" if a.freeze>0 else ""])
+		if b.kind=="gateway":label(v,"Upgrade level: not applicable (gateway)",18,MUTED)
+		if b.kind=="project":label(v,"Upgrade level %d (effective %d)  ·  Produce %d%s on crossing"%[g.level(j),g.effective(j),0 if a.freeze>0 else 1+g.effective(j),g.RES[int(b.resource)]],18,MUTED)
+	else:
+		label(v,"Public station · Owner: World Assembly",18,BRASS)
+		label(v,"Upgrade level: not applicable · No concession access fee",17,MUTED)
+		label(v,{"assembly":"180C, Energy, Materials and project production on a normal crossing. Landing: one discounted research action.","dispatch":"Draw a Dispatch event.","breakthrough":"Draw a Breakthrough event.","market":"Two extra exchange units this turn.","tax":"70C contribution.","grant":"100C or two resources.","inspection":"50C or 1K.","expo":"60C + 1K for 4P or 40C."}.get(b.kind,""),19)
 func actions(v:Node,types:Array=[],exclude:Array=[]):
 	var serial=int(g.s.serial)
 	for a in g.legal():
 		if (types.is_empty() or a.t in types) and not a.t in exclude:
-			button(v,a.label,func():commit(a,serial),g.p(g.actor()).ai>0)
+			button(v,a.label,func():commit(a,serial),g.p(g.actor()).ai>0 or moving_visual())
 func board_panel(v:Node):
 	station_card(v,selected)
 	label(v,"Public goals",21,BRASS)
@@ -302,13 +377,24 @@ func board_panel(v:Node):
 	for j in range(mini(3,g.s.goals.size())):
 		var id=int(g.s.goals[j]);label(v,str(g.goals[id])+" · "+descriptions[id],17,MUTED)
 	if g.s.dice.size()==2:label(v,"Last dice  %d + %d"%g.s.dice,24,BRASS)
-	label(v,"Resource Market  ·  %d units left"%g.s.caps.market,20)
-	actions(v,["market_buy","market_sell"])
+	label(v,"Market · %d exchange units available"%g.s.caps.market,16,MUTED)
+func market_panel(v:Node):
+	label(v,"RESOURCE MARKET",24,BRASS)
+	label(v,"Buy Energy / Materials 50C · Knowledge 70C. Sell 20C / 20C / 30C.",17,MUTED)
+	label(v,"%d exchange units remaining"%g.s.caps.market,20)
+	if g.s.phase not in ["roll","manage"] or g.p(g.actor()).ai>0:
+		label(v,"Available during your turn before rolling or during management. Resolve the current action first.",17,MUTED)
+		button(v,"Back to turn",func():open_tab("Board"))
+	else:
+		actions(v,["market_buy","market_sell"])
+		if g.s.phase=="manage":
+			label(v,"Liquidate supplies (no exchange cap)",18,BRASS);actions(v,["sell"])
+		button(v,"Back to board",func():open_tab("Board"))
 func mandatory(v):
 	var i=g.active()
 	match g.s.phase:
 		"move":
-			label(v,"       %d      •      %d"%g.s.dice,54,BRASS);label(v,"Moving %d stations…"%(g.s.dice[0]+g.s.dice[1]),20)
+			label(v,"Watch the dice settle on the board.",23,BRASS);label(v,"The token will move one station at a time.",18);return
 		"buy":
 			station_card(v,int(g.s.pending.station));label(v,"Acquisition gives +2 project / gateway LP, before cash and sector changes.",17,MUTED)
 		"auction":
@@ -344,7 +430,7 @@ func nation(v:Node):
 		label(v,g.GROUPS[group]+"   %d / 3"%g.group_count(i,group),20,Circuit.GC[group])
 		for j in range(1,36,2):
 			if int(g.board[j].group)==group and g.owned(i,j,false):label(v,"%s · L%d · %dC fee%s"%[g.board[j].name,g.level(j),g.fee(j)," · frozen" if g.s.assets[j].freeze>0 else ""],17)
-	actions(v,["upgrade","down","freeze","unfreeze","sell"])
+	actions(v,["upgrade","down","freeze","unfreeze"])
 func diplomacy(v:Node):
 	label(v,"Diplomatic projects",25,BRASS);label(v,"Aid Mission +3P • Cultural Broadcast +3P • Goodwill Corridor waives up to 100C.",18)
 	if g.p(g.active()).waiver:label(v,"Fee waiver held",18,BRASS)
@@ -389,7 +475,7 @@ func stations_page():
 	var v=scroll(root)
 	for j in range(36):
 		var a=g.s.assets[j]
-		button(v,"%02d  %s%s"%[j,g.board[j].name," · "+str(g.p(int(a.owner)).name) if a.owner>=0 else ""],func():selected=j;tab="Board";go("game"))
+		button(v,"%02d  %s%s"%[j,g.board[j].name," · "+str(g.p(int(a.owner)).name) if a.owner>=0 else ""],func():selected=j;inspecting=true;tab="Board";go("game"))
 func pause_page():
 	label(root,"SUMMIT PAUSED",36,BRASS)
 	button(root,"Resume",func():go("game"))

@@ -23,3 +23,5 @@ CI first attempt failed before building: Adoptium API temporarily offline due to
 Second CI attempt reached the Android SDK setup but the runner did not expose sdkmanager in PATH. Workflow now resolves the SDK path and, if absent, installs official command-line tools 24.0 (verified repository SHA-1) before installing pinned API/build tools.
 
 Successful Ubuntu run: https://github.com/mrmundysr-sudo/Touch_Nations/actions/runs/51732870312. Hosted JDK 17.0.21.1; CI artifact Touch-Nations-arm64-CI (28,249,717-byte ZIP, seven-day retention), separate signer. Locally signed released APK is 28,467,236 bytes. No paid runners.
+
+Current polish installer: `godot --headless --path . --export-debug "Android arm64" build/Touch-Nations-0.1.1-arm64.apk`. Version code 2 retains original local signing certificate; CI artifact name still distinct and uses CI test key.

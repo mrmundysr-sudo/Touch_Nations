@@ -24,7 +24,7 @@ func find_button(node,t):
 func run():
 	ui=load("res://main.tscn").instantiate();root.add_child(ui)
 	await process_frame
-	ui.go("home");await grab("home")
+	ui.go("home");ui.settings.motion=true;await grab("home")
 	await click("Tutorial");await click("ROLL DICE");await create_timer(0.8).timeout
 	check(ui.g.s.phase=="buy","tutorial lands on open concession")
 	await grab("purchase")

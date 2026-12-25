@@ -9,3 +9,5 @@
 - Decision: independent original fictional development circuit; no copied reference artwork, no online dependency, no real-country advantage.
 - Bug fixed: JSON floats on reload caused integer auction participant erase to fail. All persisted game numbers normalized to integers on restoration; seed and RNG state remain decimal strings for exactness.
 - Future: test on S26 Ultra, polish motion and flag art further after real-device feedback. Multiplayer, payments, military combat and cloud saves intentionally out of scope.
+
+- 0.1.1 polish: enlarged ring, recognizable flag pawns, station inspector, separate Market panel, pinned personal resource tray, animated dice and progressive pawn movement. See [screenshots](screenshots/polish-board.png) and [polish tests](../tests/polish.gd).
