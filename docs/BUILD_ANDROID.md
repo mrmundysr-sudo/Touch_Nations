@@ -21,3 +21,5 @@ CI workflow manually triggered, pinned Godot release and verified package digest
 CI first attempt failed before building: Adoptium API temporarily offline due to security incident. Switched to hosted runner preinstalled JDK 17 instead of retrying that API. The actual game source and released APK are unchanged.
 
 Second CI attempt reached the Android SDK setup but the runner did not expose sdkmanager in PATH. Workflow now resolves the SDK path and, if absent, installs official command-line tools 24.0 (verified repository SHA-1) before installing pinned API/build tools.
+
+Successful Ubuntu run: https://github.com/mrmundysr-sudo/Touch_Nations/actions/runs/51732870312. Hosted JDK 17.0.21.1; CI artifact Touch-Nations-arm64-CI (28,249,717-byte ZIP, seven-day retention), separate signer. Locally signed released APK is 28,467,236 bytes. No paid runners.

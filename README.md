@@ -7,4 +7,4 @@ Original offline nation-building tabletop strategy from Mundy Morning Studios. R
 
 ![Actual Godot board](docs/screenshots/board.png)
 
-**Android test APK**: [Touch Nations 0.1.0 arm64](https://github.com/mrmundysr-sudo/Touch_Nations/releases/download/v0.1.0/Touch-Nations-0.1.0-arm64.apk) (published only after verification). No network, no account, no store publication. Test signed; preserve compatible signing key for future upgrades.
+**Android test APK**: [Touch Nations 0.1.0 arm64](https://github.com/mrmundysr-sudo/Touch_Nations/releases/download/v0.1.0/Touch-Nations-0.1.0-arm64.apk) (28.5 MB; public direct download verified). No network, no account, no store publication. Test signed; preserve compatible signing key for future upgrades.
