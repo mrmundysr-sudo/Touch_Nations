@@ -1,0 +1,11 @@
+# Touch Nations development wiki
+- [Authoritative brief and scope](DESIGN_AND_BUILD_BRIEF.md)
+- [Player rules](GAME_RULES.md)
+- [Implementation status and known limitations](IMPLEMENTATION_STATUS.md)
+- [Build instructions](BUILD_ANDROID.md)
+- [Playtest report](PLAYTEST_REPORT.md)
+- [Art and dependency provenance](ASSET_LICENSES.md)
+- Architecture: data JSON board/cards/goals/headlines/countries, scripts/core/game.gd deterministic dispatcher and simulation; store.gd versioned persistence; scripts/ui/main.gd UI; circuit.gd original vector art; tests/ deterministic model/AI/GUI checks.
+- Decision: independent original fictional development circuit; no copied reference artwork, no online dependency, no real-country advantage.
+- Bug fixed: JSON floats on reload caused integer auction participant erase to fail. All persisted game numbers normalized to integers on restoration; seed and RNG state remain decimal strings for exactness.
+- Future: test on S26 Ultra, polish motion and flag art further after real-device feedback. Multiplayer, payments, military combat and cloud saves intentionally out of scope.

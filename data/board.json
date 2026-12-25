@@ -1,0 +1,308 @@
+[
+  {
+    "id": 0,
+    "name": "World Assembly",
+    "kind": "assembly",
+    "group": -1,
+    "price": 0
+  },
+  {
+    "id": 1,
+    "name": "Dawnseed Farms",
+    "kind": "project",
+    "group": 0,
+    "price": 120,
+    "fee": 20,
+    "up": 80,
+    "resource": 1
+  },
+  {
+    "id": 2,
+    "name": "Dispatch",
+    "kind": "dispatch",
+    "group": -1,
+    "price": 0
+  },
+  {
+    "id": 3,
+    "name": "Bluewater Cultures",
+    "kind": "project",
+    "group": 0,
+    "price": 140,
+    "fee": 22,
+    "up": 80,
+    "resource": 1
+  },
+  {
+    "id": 4,
+    "name": "Resource Market",
+    "kind": "market",
+    "group": -1,
+    "price": 0
+  },
+  {
+    "id": 5,
+    "name": "Verdant Exchange",
+    "kind": "project",
+    "group": 0,
+    "price": 160,
+    "fee": 24,
+    "up": 80,
+    "resource": 1
+  },
+  {
+    "id": 6,
+    "name": "North Gateway",
+    "kind": "gateway",
+    "group": -1,
+    "price": 180
+  },
+  {
+    "id": 7,
+    "name": "Sunspire Array",
+    "kind": "project",
+    "group": 1,
+    "price": 170,
+    "fee": 26,
+    "up": 100,
+    "resource": 0
+  },
+  {
+    "id": 8,
+    "name": "Breakthrough",
+    "kind": "breakthrough",
+    "group": -1,
+    "price": 0
+  },
+  {
+    "id": 9,
+    "name": "Tidal Crown",
+    "kind": "project",
+    "group": 1,
+    "price": 190,
+    "fee": 28,
+    "up": 100,
+    "resource": 0
+  },
+  {
+    "id": 10,
+    "name": "Charter Contribution",
+    "kind": "tax",
+    "group": -1,
+    "price": 0
+  },
+  {
+    "id": 11,
+    "name": "Aurora Grid",
+    "kind": "project",
+    "group": 1,
+    "price": 210,
+    "fee": 30,
+    "up": 100,
+    "resource": 0
+  },
+  {
+    "id": 12,
+    "name": "East Gateway",
+    "kind": "gateway",
+    "group": -1,
+    "price": 180
+  },
+  {
+    "id": 13,
+    "name": "Foundry Reach",
+    "kind": "project",
+    "group": 2,
+    "price": 220,
+    "fee": 32,
+    "up": 120,
+    "resource": 1
+  },
+  {
+    "id": 14,
+    "name": "Dispatch",
+    "kind": "dispatch",
+    "group": -1,
+    "price": 0
+  },
+  {
+    "id": 15,
+    "name": "Modular Works",
+    "kind": "project",
+    "group": 2,
+    "price": 240,
+    "fee": 34,
+    "up": 120,
+    "resource": 1
+  },
+  {
+    "id": 16,
+    "name": "Resource Market",
+    "kind": "market",
+    "group": -1,
+    "price": 0
+  },
+  {
+    "id": 17,
+    "name": "Skyforge Assembly",
+    "kind": "project",
+    "group": 2,
+    "price": 260,
+    "fee": 36,
+    "up": 120,
+    "resource": 1
+  },
+  {
+    "id": 18,
+    "name": "South Gateway",
+    "kind": "gateway",
+    "group": -1,
+    "price": 180
+  },
+  {
+    "id": 19,
+    "name": "Meridian Freight",
+    "kind": "project",
+    "group": 3,
+    "price": 270,
+    "fee": 38,
+    "up": 140,
+    "resource": 0
+  },
+  {
+    "id": 20,
+    "name": "Breakthrough",
+    "kind": "breakthrough",
+    "group": -1,
+    "price": 0
+  },
+  {
+    "id": 21,
+    "name": "Cloudbridge Cargo",
+    "kind": "project",
+    "group": 3,
+    "price": 290,
+    "fee": 40,
+    "up": 140,
+    "resource": 0
+  },
+  {
+    "id": 22,
+    "name": "Development Grant",
+    "kind": "grant",
+    "group": -1,
+    "price": 0
+  },
+  {
+    "id": 23,
+    "name": "Horizon Transit",
+    "kind": "project",
+    "group": 3,
+    "price": 310,
+    "fee": 42,
+    "up": 140,
+    "resource": 0
+  },
+  {
+    "id": 24,
+    "name": "West Gateway",
+    "kind": "gateway",
+    "group": -1,
+    "price": 180
+  },
+  {
+    "id": 25,
+    "name": "Lantern Institute",
+    "kind": "project",
+    "group": 4,
+    "price": 320,
+    "fee": 44,
+    "up": 160,
+    "resource": 2
+  },
+  {
+    "id": 26,
+    "name": "Dispatch",
+    "kind": "dispatch",
+    "group": -1,
+    "price": 0
+  },
+  {
+    "id": 27,
+    "name": "Helix Commons",
+    "kind": "project",
+    "group": 4,
+    "price": 340,
+    "fee": 46,
+    "up": 160,
+    "resource": 2
+  },
+  {
+    "id": 28,
+    "name": "Resource Market",
+    "kind": "market",
+    "group": -1,
+    "price": 0
+  },
+  {
+    "id": 29,
+    "name": "Orbital Workshop",
+    "kind": "project",
+    "group": 4,
+    "price": 360,
+    "fee": 48,
+    "up": 160,
+    "resource": 2
+  },
+  {
+    "id": 30,
+    "name": "Inspection Office",
+    "kind": "inspection",
+    "group": -1,
+    "price": 0
+  },
+  {
+    "id": 31,
+    "name": "Prism Studios",
+    "kind": "project",
+    "group": 5,
+    "price": 370,
+    "fee": 50,
+    "up": 180,
+    "resource": 2
+  },
+  {
+    "id": 32,
+    "name": "Breakthrough",
+    "kind": "breakthrough",
+    "group": -1,
+    "price": 0
+  },
+  {
+    "id": 33,
+    "name": "Worldstage Forum",
+    "kind": "project",
+    "group": 5,
+    "price": 390,
+    "fee": 52,
+    "up": 180,
+    "resource": 2
+  },
+  {
+    "id": 34,
+    "name": "Global Expo",
+    "kind": "expo",
+    "group": -1,
+    "price": 0
+  },
+  {
+    "id": 35,
+    "name": "Legacy Pavilion",
+    "kind": "project",
+    "group": 5,
+    "price": 410,
+    "fee": 54,
+    "up": 180,
+    "resource": 2
+  }
+]

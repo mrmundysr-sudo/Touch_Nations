@@ -1,0 +1,126 @@
+{
+  "dispatch": [
+    {
+      "id": 0,
+      "name": "The Trade Winds Turn",
+      "story": "New routes bring new customers."
+    },
+    {
+      "id": 1,
+      "name": "Emergency Repairs",
+      "story": "The network needs a quick repair crew."
+    },
+    {
+      "id": 2,
+      "name": "Surplus Shipment",
+      "story": "A shipment arrives ahead of schedule."
+    },
+    {
+      "id": 3,
+      "name": "Bright Forecast",
+      "story": "The grid outperforms expectations."
+    },
+    {
+      "id": 4,
+      "name": "Open Lecture",
+      "story": "A good idea travels farther when shared."
+    },
+    {
+      "id": 5,
+      "name": "Goodwill Delegation",
+      "story": "Your delegates open a friendly corridor."
+    },
+    {
+      "id": 6,
+      "name": "Supply Snag",
+      "story": "A missing part holds up the next shipment."
+    },
+    {
+      "id": 7,
+      "name": "Energy Ration",
+      "story": "Demand briefly overtakes supply."
+    },
+    {
+      "id": 8,
+      "name": "A Fair Contribution",
+      "story": "Every nation helps keep the circuit running."
+    },
+    {
+      "id": 9,
+      "name": "Founders' Recognition",
+      "story": "The Assembly recognizes a steady hand."
+    },
+    {
+      "id": 10,
+      "name": "Market Connections",
+      "story": "A broker clears a path for today's deliveries."
+    },
+    {
+      "id": 11,
+      "name": "Long Way Home",
+      "story": "Your delegation takes an unexpected detour."
+    }
+  ],
+  "breakthrough": [
+    {
+      "id": 0,
+      "name": "Battery Leap",
+      "story": "A compact design changes the grid."
+    },
+    {
+      "id": 1,
+      "name": "Smart Materials",
+      "story": "Waste becomes tomorrow's foundation."
+    },
+    {
+      "id": 2,
+      "name": "Citizen Scientists",
+      "story": "Thousands of small discoveries become one big advance."
+    },
+    {
+      "id": 3,
+      "name": "Shared Patent",
+      "story": "A useful invention earns global attention."
+    },
+    {
+      "id": 4,
+      "name": "Bold Prototype",
+      "story": "Your engineers ask for one ambitious chance."
+    },
+    {
+      "id": 5,
+      "name": "Learning Curve",
+      "story": "The first design teaches more than it delivers."
+    },
+    {
+      "id": 6,
+      "name": "Public Trust",
+      "story": "A transparent decision earns lasting confidence."
+    },
+    {
+      "id": 7,
+      "name": "Breakthrough Dividend",
+      "story": "Your researchers find commercial partners."
+    },
+    {
+      "id": 8,
+      "name": "Open Standards",
+      "story": "Compatibility makes the whole world faster."
+    },
+    {
+      "id": 9,
+      "name": "New Horizons",
+      "story": "A new field is ready for investment."
+    },
+    {
+      "id": 10,
+      "name": "Research Fellowship",
+      "story": "A fellowship backs your next discovery."
+    },
+    {
+      "id": 11,
+      "name": "Festival of Ideas",
+      "story": "Good ideas deserve a great celebration."
+    }
+  ]
+}
