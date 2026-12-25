@@ -19,3 +19,5 @@ Package com.mundymorningstudios.touchnations, version 0.1.0 / 1. Use the arm64 A
 CI workflow manually triggered, pinned Godot release and verified package digests, runner preinstalled JDK 17 (patch version logged at build time) and API/build-tools 36. A CI-generated debug key is NOT the persistent local development signing key; CI artifacts are clean-build QA only and cannot update a locally signed build without matching key. Never uninstall a user's app just to update CI. No paid CI use, no store publication.
 
 CI first attempt failed before building: Adoptium API temporarily offline due to security incident. Switched to hosted runner preinstalled JDK 17 instead of retrying that API. The actual game source and released APK are unchanged.
+
+Second CI attempt reached the Android SDK setup but the runner did not expose sdkmanager in PATH. Workflow now resolves the SDK path and, if absent, installs official command-line tools 24.0 (verified repository SHA-1) before installing pinned API/build tools.

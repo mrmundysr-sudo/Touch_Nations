@@ -36,7 +36,26 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK" ] || [ ! -w "$SDK" ]; then SDK="$RUNNER_TEMP/android-sdk"; fi
+          mkdir -p "$SDK"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SM" ]; then
+            curl -fL --retry 2 https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip -o /tmp/android-cmdline.zip
+            echo '004febf4fc1c08a429c3a8bb9811ce5b48c69652  /tmp/android-cmdline.zip' | sha1sum -c -
+            mkdir -p /tmp/android-tools "$SDK/cmdline-tools"
+            unzip -q /tmp/android-cmdline.zip -d /tmp/android-tools
+            mv /tmp/android-tools/cmdline-tools "$SDK/cmdline-tools/latest"
+          fi
+          export ANDROID_HOME="$SDK" ANDROID_SDK_ROOT="$SDK"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          if [ ! -d "$SDK/licenses" ]; then
+            set +o pipefail
+            yes | "$SM" --sdk_root="$SDK" --licenses >/dev/null
+            set -o pipefail
+          fi
+          "$SM" --sdk_root="$SDK" 'platforms;android-36' 'build-tools;36.0.0'
           mkdir -p "$HOME/.android" "$HOME/.config/godot" build
           keytool -genkeypair -keystore "$HOME/.android/nations-ci.keystore" -storepass android -keypass android -alias androiddebugkey -dname 'CN=Touch Nations CI Test' -keyalg RSA -keysize 2048 -validity 10000
           cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<SETTINGS
