@@ -14,3 +14,7 @@ Android emulator attempt: sdk_gphone64_x86_64/API 34. No hardware CPU accelerati
 
 ### 0.1.1 polish regression
 20 checks at 1280×720 and 1600×720 (434.63 logical px ring diameter), 0 failures on each; actual engine screenshots in docs/screenshots/polish-*.png. Visible flags, station hit targets, owner/fee/level text, mandatory resolution preserved, dedicated Market and real transaction, own resources during AI and token movement, roll commitment, early move blocked, committed distance, movement unlock. 130% text captured; no script errors in final runs. Previous full UI path 13 checks/338 actions, rule suite 117 checks; core logic and save format unchanged. APK signature matches 0.1.0, versionCode 2. Physical mobile launch not verified.
+
+
+### 0.1.2 illustrated tabletop and auction
+18 rendered tabletop assertions at both 1280×720 and 1600×720, 0 failures each, including 36 illustrations/hit polygons, large radial deed areas, adjacent/four-stacked flag non-overlap, country resource HUD on AI turn, Market, outer and inner station tap, owned fee/level and frozen deed, exact 2C/40C affordability, enabled Pass, disabled unaffordable bids and exact 40C legal bid. Normal and 130% actual engine images in `docs/screenshots/tabletop-*.png`; Pass pinned and visible at max text. Previous polish suite 20 passes, UI flow 13 passes/338 actions, core 117 passes. Core rules unchanged byte-for-byte. Widths model phone aspect ratios; actual Samsung display and launcher unverified.

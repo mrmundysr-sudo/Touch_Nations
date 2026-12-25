@@ -344,6 +344,9 @@ func game_screen():
 			"Diplomacy":diplomacy(v)
 			"Chronicle":chronicle(v)
 	if moving_visual():button(right,"Moving · please wait",func():pass,true)
+	elif g.s.phase=="auction":
+		var bid_serial=int(g.s.serial)
+		button(right,"PASS AUCTION",func():commit(g.action("pass","Pass"),bid_serial),g.p(g.actor()).ai>0)
 	elif g.s.phase=="manage":
 		button(right,"END TURN",func():commit(g.action("end","End Turn"),int(g.s.serial)),g.p(g.actor()).ai>0)
 	elif g.s.phase=="roll":
@@ -398,9 +401,7 @@ func mandatory(v):
 		"buy":
 			station_card(v,int(g.s.pending.station));label(v,"Acquisition gives +2 project / gateway LP, before cash and sector changes.",17,MUTED)
 		"auction":
-			station_card(v,int(g.s.pending.station));label(v,"Standing bid: %dC  ·  %d eligible"%[g.s.pending.bid,g.s.pending.eligible.size()],25,BRASS)
-			if g.s.pending.leader>=0:label(v,"Leading: "+str(g.p(int(g.s.pending.leader)).name))
-			label(v,"Pass exits the auction. Last remaining bidder wins.",16,MUTED)
+			auction_panel(v);return
 		"debt":
 			label(v,"Amount owed: %dC"%g.s.pending.amount,28,BRASS);label(v,"To "+("Treasury" if g.s.pending.to<0 else str(g.p(int(g.s.pending.to)).name))+"  ·  Available %dC"%g.p(i).cash)
 			label(v,"Sell supplies, downgrade projects or freeze concessions. If still short, Civic Restructuring forgives debt, returns assets, resets cash to 350C and removes up to 8P.",18,MUTED)
@@ -413,6 +414,27 @@ func mandatory(v):
 		"trade":
 			label(v,"Offer from "+str(g.p(i).name),24);label(v,"Receive: "+pack_text(g.s.pending.give));label(v,"Give: "+pack_text(g.s.pending.take))
 	actions(v)
+func auction_panel(v:Node):
+	var a=g.s.pending;var bidder=g.actor();var cash=int(g.p(bidder).cash);var ai=g.p(bidder).ai>0
+	var minimum=20 if int(a.bid)==0 else int(a.bid)+10
+	var name=str(g.p(bidder).name)+" has" if ai else "You have"
+	label(v,"%s %dC. Minimum bid: %dC."%[name,cash,minimum],22,BRASS if cash>=minimum else Color("#ffd3a2"))
+	if cash<minimum:
+		label(v,"Cannot bid · short %dC. Pass to continue."%(minimum-cash),19,Color("#ffd3a2"))
+	label(v,"%s · Standing bid %dC"%[g.board[int(a.station)].name,a.bid],19)
+	if a.leader>=0:label(v,"Leading: "+str(g.p(int(a.leader)).name),17,MUTED)
+	var serial=int(g.s.serial);var allowed={}
+	for q in g.legal():
+		if q.t=="bid":allowed[int(q.v)]=q
+	var amounts=[20] if int(a.bid)==0 else [minimum,int(a.bid)+20,int(a.bid)+50]
+	for amount in amounts:
+		var price=int(amount)
+		var legal=allowed.has(price)
+		var suffix=" · need %dC more"%(price-cash) if cash<price else ""
+		button(v,"Bid %dC%s"%[price,suffix],func():
+			if allowed.has(price):commit(allowed[price],serial),not legal or ai or moving_visual())
+	label(v,"Pass exits the auction. Last remaining bidder wins. %d eligible."%a.eligible.size(),16,MUTED)
+	station_card(v,int(a.station))
 func card_outcome():
 	var c=int(g.s.pending.card)
 	if g.s.pending.deck=="dispatch":return ["+100C","Pay 60C","+2M","+2E","+1K","Fee waiver; duplicate +30C","Lose 1M or pay 25C","Lose 1E or pay 25C","Pay other nations 20C each","+2P","+60C & 2 extra market units","Move backward 3, resolve destination"][c]

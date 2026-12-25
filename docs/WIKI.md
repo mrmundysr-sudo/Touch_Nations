@@ -11,3 +11,5 @@
 - Future: test on S26 Ultra, polish motion and flag art further after real-device feedback. Multiplayer, payments, military combat and cloud saves intentionally out of scope.
 
 - 0.1.1 polish: enlarged ring, recognizable flag pawns, station inspector, separate Market panel, pinned personal resource tray, animated dice and progressive pawn movement. See [screenshots](screenshots/polish-board.png) and [polish tests](../tests/polish.gd).
+
+- 0.1.2 illustrated tabletop: full radial deed cards, original SVG project art, owner rims, brass upgrade markers, freeze lock, nonoverlapping country pawns and explicit bid affordability. [Board preview](screenshots/tabletop-owned-wide.png), [auction accessibility](screenshots/tabletop-auction130-wide.png), [test](../tests/tabletop.gd).

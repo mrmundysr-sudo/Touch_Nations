@@ -25,3 +25,5 @@ Second CI attempt reached the Android SDK setup but the runner did not expose sd
 Successful Ubuntu run: https://github.com/mrmundysr-sudo/Touch_Nations/actions/runs/51732870312. Hosted JDK 17.0.21.1; CI artifact Touch-Nations-arm64-CI (28,249,717-byte ZIP, seven-day retention), separate signer. Locally signed released APK is 28,467,236 bytes. No paid runners.
 
 Current polish installer: `godot --headless --path . --export-debug "Android arm64" build/Touch-Nations-0.1.1-arm64.apk`. Version code 2 retains original local signing certificate; CI artifact name still distinct and uses CI test key.
+
+0.1.2 illustrated tabletop: same Android signing certificate/package, versionCode 3, export path build/Touch-Nations-0.1.2-arm64.apk. Generated tile SVG source is committed; no need to rerun generator during builds.
