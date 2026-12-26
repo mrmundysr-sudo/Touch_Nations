@@ -5,6 +5,8 @@ Original offline nation-building tabletop strategy from Mundy Morning Studios. R
 
 [Game rules](docs/GAME_RULES.md) · [Development wiki](docs/WIKI.md) · [Design brief](docs/DESIGN_AND_BUILD_BRIEF.md) · [Build instructions](docs/BUILD_ANDROID.md) · [Playtest report](docs/PLAYTEST_REPORT.md)
 
-![Actual Godot board](docs/screenshots/owner-all-countries.png)
+![Actual Godot board](docs/screenshots/clarity-live-warning-wide.png)
 
-**Android test APK**: [Touch Nations 0.1.4 arm64](https://github.com/mrmundysr-sudo/Touch_Nations/releases/download/v0.1.4/Touch-Nations-0.1.4-arm64.apk) (28.7 MB; public direct download verified). No network, no account, no store publication. Test signed; preserve compatible signing key for future upgrades.
+**Android test APK**: [Touch Nations 0.1.5 arm64](https://github.com/mrmundysr-sudo/Touch_Nations/releases/download/v0.1.5/Touch-Nations-0.1.5-arm64.apk) (signed Android arm64 test build). No network, no account, no store publication. Test signed; preserve compatible signing key for future upgrades.
+
+[Standings & Goal](docs/screenshots/clarity-standings.png) · [Early claim result](docs/screenshots/clarity-claim-result.png) · [Final vote result](docs/screenshots/clarity-vote-result.png). All screenshots show the running Godot game. Example early claim has 83 points versus a 90-point nonclaimant.

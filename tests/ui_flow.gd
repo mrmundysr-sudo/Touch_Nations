@@ -37,7 +37,7 @@ func run():
 	u.offer_give=u.g.pack(10);u.offer_take=u.g.pack(0,[1,0,0]);var a={"t":"offer","to":u.trade_to,"give":u.offer_give,"take":u.offer_take};u.screen="game";u.commit(a,int(u.g.s.serial));await frame()
 	check(u.g.s.phase=="trade" and u.handoff,"multi-human recipient handoff");await hit("Ready");await hit("Accept trade");check(u.g.s.phase=="manage","trade accepted")
 	if u.handoff:await hit("Ready")
-	u.g.s.phase="card";u.g.s.pending={"deck":"breakthrough","card":3,"depth":0};u.rebuild();await hit("Take 100C");check(u.g.s.phase=="manage","event choice")
+	u.g.s.phase="card";u.g.s.pending={"deck":"breakthrough","card":3,"depth":0};u.rebuild();await hit("Gain 100 Credits");check(u.g.s.phase=="manage","event choice")
 	u.g.p(u.g.active()).cash=0;u.g.p(u.g.active()).r=[0,0,0];u.g.debt(50,-1,[]);u.rebuild();await hit("Auto Resolve");check(u.g.p(u.g.active()).cash==350,"restructuring UI")
 	await hit("Pause");await hit("Save & Exit");check(u.screen=="home","save exit");await hit("Continue");check(u.screen=="game" and u.g.p(u.g.active()).cash==350,"continue")
 	u.paused=true;u.settings.text=2;u.rebuild();await grab("text130");u.settings.text=0;u.rebuild()

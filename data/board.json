@@ -8,7 +8,7 @@
   },
   {
     "id": 1,
-    "name": "Dawnseed Farms",
+    "name": "Dawnseed Farm",
     "kind": "project",
     "group": 0,
     "price": 120,
@@ -25,7 +25,7 @@
   },
   {
     "id": 3,
-    "name": "Bluewater Cultures",
+    "name": "Bluewater Fishery",
     "kind": "project",
     "group": 0,
     "price": 140,
@@ -42,7 +42,7 @@
   },
   {
     "id": 5,
-    "name": "Verdant Exchange",
+    "name": "Verdant Greenhouse",
     "kind": "project",
     "group": 0,
     "price": 160,
@@ -52,14 +52,14 @@
   },
   {
     "id": 6,
-    "name": "North Gateway",
+    "name": "North Trade Port",
     "kind": "gateway",
     "group": -1,
     "price": 180
   },
   {
     "id": 7,
-    "name": "Sunspire Array",
+    "name": "Sunspire Solar Farm",
     "kind": "project",
     "group": 1,
     "price": 170,
@@ -76,7 +76,7 @@
   },
   {
     "id": 9,
-    "name": "Tidal Crown",
+    "name": "Tidal Wind Farm",
     "kind": "project",
     "group": 1,
     "price": 190,
@@ -86,14 +86,14 @@
   },
   {
     "id": 10,
-    "name": "Charter Contribution",
+    "name": "Public Contribution",
     "kind": "tax",
     "group": -1,
     "price": 0
   },
   {
     "id": 11,
-    "name": "Aurora Grid",
+    "name": "Aurora Power Plant",
     "kind": "project",
     "group": 1,
     "price": 210,
@@ -103,14 +103,14 @@
   },
   {
     "id": 12,
-    "name": "East Gateway",
+    "name": "East Trade Port",
     "kind": "gateway",
     "group": -1,
     "price": 180
   },
   {
     "id": 13,
-    "name": "Foundry Reach",
+    "name": "Foundry Steelworks",
     "kind": "project",
     "group": 2,
     "price": 220,
@@ -127,7 +127,7 @@
   },
   {
     "id": 15,
-    "name": "Modular Works",
+    "name": "Modular Factory",
     "kind": "project",
     "group": 2,
     "price": 240,
@@ -144,7 +144,7 @@
   },
   {
     "id": 17,
-    "name": "Skyforge Assembly",
+    "name": "Skyforge Assembly Plant",
     "kind": "project",
     "group": 2,
     "price": 260,
@@ -154,14 +154,14 @@
   },
   {
     "id": 18,
-    "name": "South Gateway",
+    "name": "South Trade Port",
     "kind": "gateway",
     "group": -1,
     "price": 180
   },
   {
     "id": 19,
-    "name": "Meridian Freight",
+    "name": "Meridian Freight Depot",
     "kind": "project",
     "group": 3,
     "price": 270,
@@ -178,7 +178,7 @@
   },
   {
     "id": 21,
-    "name": "Cloudbridge Cargo",
+    "name": "Cloudbridge Airport",
     "kind": "project",
     "group": 3,
     "price": 290,
@@ -195,7 +195,7 @@
   },
   {
     "id": 23,
-    "name": "Horizon Transit",
+    "name": "Horizon Rail Terminal",
     "kind": "project",
     "group": 3,
     "price": 310,
@@ -205,14 +205,14 @@
   },
   {
     "id": 24,
-    "name": "West Gateway",
+    "name": "West Trade Port",
     "kind": "gateway",
     "group": -1,
     "price": 180
   },
   {
     "id": 25,
-    "name": "Lantern Institute",
+    "name": "Lantern Research Lab",
     "kind": "project",
     "group": 4,
     "price": 320,
@@ -229,7 +229,7 @@
   },
   {
     "id": 27,
-    "name": "Helix Commons",
+    "name": "Helix Research Center",
     "kind": "project",
     "group": 4,
     "price": 340,
@@ -246,7 +246,7 @@
   },
   {
     "id": 29,
-    "name": "Orbital Workshop",
+    "name": "Orbital Science Lab",
     "kind": "project",
     "group": 4,
     "price": 360,
@@ -263,7 +263,7 @@
   },
   {
     "id": 31,
-    "name": "Prism Studios",
+    "name": "Prism Film Studios",
     "kind": "project",
     "group": 5,
     "price": 370,
@@ -280,7 +280,7 @@
   },
   {
     "id": 33,
-    "name": "Worldstage Forum",
+    "name": "Worldstage Theater",
     "kind": "project",
     "group": 5,
     "price": 390,
@@ -297,7 +297,7 @@
   },
   {
     "id": 35,
-    "name": "Legacy Pavilion",
+    "name": "Legacy Museum",
     "kind": "project",
     "group": 5,
     "price": 410,

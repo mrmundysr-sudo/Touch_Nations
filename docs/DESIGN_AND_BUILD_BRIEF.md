@@ -45,7 +45,7 @@ Every nation starts at station 0 with 1,200 Credits (C), 3 Energy (E), 3 Materia
 ## 4. Board and exact project data
 Use a 36-station circular “World Circuit,” clockwise, on an illustrated ocean globe with fictional trade arcs and a central Assembly dais. The ring is logical, not a real geographic journey. No tiny text rotated upside down. Tapping any station opens its full card. A compact 6-sector overview and a readable scrollable station list supplement the ring on phones.
 
-Six project groups, 3 projects each. Label all groups with icon AND color:
+Six project groups, 3 projects each. Version 0.1.5 uses plain-English display labels (Farms, Power, Factories, Transport, Research, Culture) for these unchanged group IDs. Label all groups with icon AND color:
 Harvest/leaf, Energy/bolt, Industry/gear, Logistics/arrow, Science/atom, Culture/star.
 Each project is level 0 when acquired. Acquiring means owning the concession, not gaining its physical output immediately.
 Table fields: index, station name, group, purchase C, base fee B, cost C of each upgrade, production on passing Assembly.
@@ -53,29 +53,29 @@ Upgrade costs ALSO require level 0→1: 1E+1M; 1→2: 2E+2M; 2→3: 2E+2M+1K. No
 
 | Index | Project | Group | Price | B | Upgrade C | Production unit |
 |---|---|---|---:|---:|---:|---|
-|1|Dawnseed Farms|Harvest|120|20|80|1 M|
-|3|Bluewater Cultures|Harvest|140|22|80|1 M|
-|5|Verdant Exchange|Harvest|160|24|80|1 M|
-|7|Sunspire Array|Energy|170|26|100|1 E|
-|9|Tidal Crown|Energy|190|28|100|1 E|
-|11|Aurora Grid|Energy|210|30|100|1 E|
-|13|Foundry Reach|Industry|220|32|120|1 M|
-|15|Modular Works|Industry|240|34|120|1 M|
-|17|Skyforge Assembly|Industry|260|36|120|1 M|
-|19|Meridian Freight|Logistics|270|38|140|1 E|
-|21|Cloudbridge Cargo|Logistics|290|40|140|1 E|
-|23|Horizon Transit|Logistics|310|42|140|1 E|
-|25|Lantern Institute|Science|320|44|160|1 K|
-|27|Helix Commons|Science|340|46|160|1 K|
-|29|Orbital Workshop|Science|360|48|160|1 K|
-|31|Prism Studios|Culture|370|50|180|1 K|
-|33|Worldstage Forum|Culture|390|52|180|1 K|
-|35|Legacy Pavilion|Culture|410|54|180|1 K|
+|1|Dawnseed Farm|Harvest|120|20|80|1 M|
+|3|Bluewater Fishery|Harvest|140|22|80|1 M|
+|5|Verdant Greenhouse|Harvest|160|24|80|1 M|
+|7|Sunspire Solar Farm|Energy|170|26|100|1 E|
+|9|Tidal Wind Farm|Energy|190|28|100|1 E|
+|11|Aurora Power Plant|Energy|210|30|100|1 E|
+|13|Foundry Steelworks|Industry|220|32|120|1 M|
+|15|Modular Factory|Industry|240|34|120|1 M|
+|17|Skyforge Assembly Plant|Industry|260|36|120|1 M|
+|19|Meridian Freight Depot|Logistics|270|38|140|1 E|
+|21|Cloudbridge Airport|Logistics|290|40|140|1 E|
+|23|Horizon Rail Terminal|Logistics|310|42|140|1 E|
+|25|Lantern Research Lab|Science|320|44|160|1 K|
+|27|Helix Research Center|Science|340|46|160|1 K|
+|29|Orbital Science Lab|Science|360|48|160|1 K|
+|31|Prism Film Studios|Culture|370|50|180|1 K|
+|33|Worldstage Theater|Culture|390|52|180|1 K|
+|35|Legacy Museum|Culture|410|54|180|1 K|
 
 Remaining stations:
-0 World Assembly; 2 Dispatch; 4 Resource Market; 6 North Gateway; 8 Breakthrough; 10 Charter Contribution; 12 East Gateway; 14 Dispatch; 16 Resource Market; 18 South Gateway; 20 Breakthrough; 22 Development Grant; 24 West Gateway; 26 Dispatch; 28 Resource Market; 30 Inspection Office; 32 Breakthrough; 34 Global Expo.
+0 World Assembly; 2 Dispatch; 4 Resource Market; 6 North Trade Port; 8 Breakthrough; 10 Public Contribution; 12 East Trade Port; 14 Dispatch; 16 Resource Market; 18 South Trade Port; 20 Breakthrough; 22 Development Grant; 24 West Trade Port; 26 Dispatch; 28 Resource Market; 30 Inspection Office; 32 Breakthrough; 34 Global Expo.
 
-Gateway concessions cost 180 C each, no upgrades and no production. Landing fee for a gateway is 25 × number of active gateways owned by that owner (1–4), before global modifiers. An owner's frozen gateways do not count. Landing on your own project or gateway is free; your own project grants its printed production resource once on landing, irrespective of level, unless frozen. Unowned stations of these types offer purchase, otherwise auction. Complete project groups can be traded apart without demolishing upgrades, but level 3 benefits require the group to remain complete and active.
+Trade ports (gateway concessions, same stable IDs) cost 180 C each, no upgrades and no production. Landing fee for a gateway is 25 × number of active gateways owned by that owner (1–4), before global modifiers. An owner's frozen gateways do not count. Landing on your own project or gateway is free; your own project grants its printed production resource once on landing, irrespective of level, unless frozen. Unowned stations of these types offer purchase, otherwise auction. Complete project groups can be traded apart without demolishing upgrades, but level 3 benefits require the group to remain complete and active.
 
 Project landing fee = B × multiplier, with levels 0/1/2/3 = 1/2/4/7. A complete active group doubles ONLY level-0 fees; it does not additionally double upgraded fees. Level 3 may be built only while owning all three active concessions of that group. Levels 1 and 2 require no complete group. Levels cannot differ by more than 1 within a complete group immediately after a voluntary upgrade; incomplete groups have no balancing restriction. Existing imbalances created by a trade/freeze do not trigger forced sales, but an upgrade to a complete group must restore or satisfy max-minus-min ≤1. Level 3 on an incomplete group temporarily charges/produces as level 2 and recovers when complete again.
 
@@ -127,7 +127,7 @@ Trades: one proposed package per proposer turn to one other nation: C, E/M/K and
 
 ## 8. Special stations
 Dispatch/Breakthrough draw the next card from their own independently shuffled 12-card deck. Resolve then discard; reshuffle discard only when draw pile empty. Card identity/order/RNG state persist. Events are public.
-Charter Contribution (10): pay 70C to treasury.
+Public Contribution (10): pay 70C to treasury.
 Development Grant (22): choose 100C OR 2 units of one resource.
 Global Expo (34): choose pay 60C+1K to gain 4P, OR gain 40C. Expo purchase is not a diplomatic action.
 Inspection Office (30): pay 50C OR spend 1K; if neither available, debt prompt for 50C. Never skip turns.
@@ -196,7 +196,7 @@ accumulated Prestige
 + min(10, floor(C/200)).
 Frozen projects score zero and break completeness. Resources have no direct score. Display breakdown and projected purchase/build score before confirmation. Accumulated P cannot go below zero. Avoid double counting researched Science II's immediate +2P versus its ordinary research score.
 
-At round end, sole superpower claim is eligible if score ≥ mode target, at least 1 complete active project group and at least 1 research level II. An eligible nation arms a leadership claim. To win early it must also have been armed at the previous round end, still qualify, and have had no restructuring since arming. At each round end first determine all surviving eligible claims; if any win, choose highest score, then highest accumulated P, then highest net asset value, then fixed starting seat order. If none win, clear ineligible claims and arm newly eligible claims. UI countdown: “Hold your lead until the end of next round.” Claims do not require being ranked first when armed; warn if multiple exist.
+At round end, sole superpower claim is eligible if score ≥ mode target, at least 1 complete active project group and at least 1 research level II. An eligible nation arms a leadership claim. To win early it must also have been armed at the previous round end, still qualify, and have had no restructuring since arming. At each round end first determine all surviving eligible claims; if any win, choose highest score, then highest accumulated P, then highest net asset value, then fixed starting seat order. If none win, clear ineligible claims and arm newly eligible claims. UI countdown: “Meet the three requirements at the end of the next round.” Show the named claimant(s), turns left, invalidated claims, and final-round cap; distinguish the eligible-claimant winner from the separate all-country points ranking. Claims do not require being ranked first when armed; warn if multiple exist.
 
 At final round end, first apply early-win logic; if no early win, highest score wins regardless of qualification, using same tiebreakers. Net asset value tie breaker = C + active/frozen concession printed prices + remaining levels' actual C paid − outstanding frozen advances; resources ignored. Game is always finite. Label final-round result “World Leadership Vote” and winning country “The World's Sole Superpower.” Losing nations retain a dignified final summary.
 

@@ -142,7 +142,7 @@ func project_tile(j:int,card:Rect2):
 			var side=minf(image_box.size.x,image_box.size.y)
 			draw_texture_rect(tile_art[j],Rect2(image_box.get_center()-Vector2.ONE*side/2,Vector2.ONE*side),false)
 	var text_col=Color("#243d46")
-	var names=["Assembly","Dawnseed Farms","Dispatch","Bluewater Fishery","Market","Verdant Greenhouse","N. Gateway","Sunspire Solar","Breakthrough","Tidal Wind","Contribution","Aurora Grid","E. Gateway","Foundry Works","Dispatch","Modular Works","Market","Skyforge Plant","S. Gateway","Meridian Freight","Breakthrough","Cloudbridge Air","Grant","Horizon Transit","W. Gateway","Lantern Lab","Dispatch","Helix Research","Market","Orbital Lab","Inspection","Prism Studios","Breakthrough","Worldstage","Global Expo","Legacy Pavilion"]
+	var names=["Assembly", "Dawnseed Farm", "Dispatch", "Bluewater Fishery", "Market", "Verdant Greenhouse", "North Port", "Sunspire Solar", "Breakthrough", "Tidal Wind", "Contribution", "Aurora Power", "East Port", "Foundry Steelworks", "Dispatch", "Modular Factory", "Market", "Skyforge Plant", "South Port", "Meridian Freight", "Breakthrough", "Cloudbridge Airport", "Grant", "Horizon Rail", "West Port", "Lantern Lab", "Dispatch", "Helix Research", "Market", "Orbital Lab", "Inspection", "Prism Studios", "Breakthrough", "Worldstage Theater", "Global Expo", "Legacy Museum"]
 	var label_text:String=names[j]
 	if is_project and label_text.contains(" "):
 		var words=label_text.split(" ",false,1)
@@ -284,9 +284,9 @@ func _draw():
 	else:
 		var legend_x=size.x-31
 		for i in range(5,-1,-1):
-			var width=font.get_string_size(g.GROUPS[i],HORIZONTAL_ALIGNMENT_LEFT,-1,11).x
+			var width=font.get_string_size(["Farms","Power","Factories","Transport","Research","Culture"][i],HORIZONTAL_ALIGNMENT_LEFT,-1,11).x
 			draw_rect(Rect2(legend_x-width-12,c.y-5,8,8),GC[i])
-			draw_string(font,Vector2(legend_x-width,c.y+4),g.GROUPS[i],HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("#c6d8d8"))
+			draw_string(font,Vector2(legend_x-width,c.y+4),["Farms","Power","Factories","Transport","Research","Culture"][i],HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("#c6d8d8"))
 			legend_x-=width+21
 	# The country flags travel along the exact same station list and stay
 	# upright. Slots reserve only the lower portion of an occupied card.

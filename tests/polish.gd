@@ -41,22 +41,22 @@ func run():
 	ck(diameter>420,"larger tabletop on 1280x720")
 	ck(u.circuit.token_bounds.size()==4 and u.circuit.flag_cache.size()==4,"four flag pawns")
 	ck(str(texts(u)).contains("YOU · United States"),"own resources visible")
-	ck(find(u,"Buy 1E · 50C")==null,"market transactions hidden")
-	await hit("Market");ck(find(u,"Buy 1E · 50C")!=null,"market panel opens")
-	var c=u.g.p(human).cash;var r=u.g.p(human).r[0];await hit("Buy 1E · 50C")
+	ck(find(u,"Buy 1 Energy · 50 Credits")==null,"market transactions hidden")
+	await hit("Market");ck(find(u,"Buy 1 Energy · 50 Credits")!=null,"market panel opens")
+	var c=u.g.p(human).cash;var r=u.g.p(human).r[0];await hit("Buy 1 Energy · 50 Credits")
 	ck(u.g.p(human).cash==c-50 and u.g.p(human).r[0]==r+1,"market actual transaction")
 	await grab("polish-market");await hit("Back to board")
 	# Simulate a real station tap using the screen-space point calculated by its canvas.
 	u.g.s.assets[7]={"owner":(human+1)%4,"paid":[100],"freeze":0};u.rebuild();await process_frame;await RenderingServer.frame_post_draw
 	var e=InputEventMouseButton.new();e.pressed=true;e.button_index=MOUSE_BUTTON_LEFT;e.position=u.circuit.points[7];u.circuit._gui_input(e);await process_frame
 	ck(u.inspecting and u.selected==7,"station tap opens inspector")
-	var t=str(texts(u));ck(t.contains("Sunspire Array") and t.contains("Owner:") and t.contains("Access fee 52C") and t.contains("Upgrade level 1"),"station name owner fee level")
+	var t=str(texts(u));ck(t.contains("Sunspire Solar Farm") and t.contains("Owner:") and t.contains("Landing fee: 52 Credits") and t.contains("Upgrade level 1"),"station name owner fee level")
 	await grab("polish-station")
 	await hit("Back to turn")
 	# Mandatory landing stays intact while inspecting a different station.
 	u.g.s.phase="buy";u.g.s.pending={"station":1};u.inspect_station(7);await process_frame
 	ck(u.g.s.phase=="buy" and int(u.g.s.pending.station)==1,"inspection doesn't alter mandatory landing")
-	await hit("Back to turn");ck(find(u,"Acquire · 120C")!=null,"mandatory action restored")
+	await hit("Back to turn");ck(find(u,"Buy · 120 Credits")!=null,"mandatory action restored")
 	u.g.start_turn();u.g.s.turn=(human+1)%4;u.g.start_turn();u.rebuild();await process_frame
 	ck(str(texts(u)).contains("YOU · United States") and u.own_seat()==human,"own resources during AI")
 	u.g.s.turn=human;u.g.start_turn();u.rebuild();await process_frame;u.paused=false

@@ -28,7 +28,7 @@ func run():
 	await click("Tutorial");await click("ROLL DICE");await create_timer(0.8).timeout
 	check(ui.g.s.phase=="buy","tutorial lands on open concession")
 	await grab("purchase")
-	await click("Acquire · 120C")
+	await click("Buy · 120 Credits")
 	check(ui.g.owned(0,1),"tutorial acquisition")
 	await grab("nation")
 	var a=ui.g.legal().filter(func(x):return x.t=="upgrade")

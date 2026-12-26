@@ -92,6 +92,8 @@ func net(i:int):
 	return n
 func eligible(i:int):
 	return score(i)>=int(s.target) and (2 in p(i).tech) and has_group(i)
+func surviving_claim(i:int):
+	return eligible(i) and int(p(i).claim)==int(s.round)-1 and int(p(i).claim)>0 and not p(i).restructured
 func has_group(i:int):
 	for g in range(6):
 		if group_count(i,g)==3:return true
@@ -418,7 +420,8 @@ func dispatch(a:Dictionary,serial:int=-1):
 	var i=active();var who=actor();var j=int(a.get("j",-1));var v=int(a.get("v",0))
 	var old_cash=[]
 	var old_resources=[]
-	for q in s.players:old_cash.append(q.cash);old_resources.append(q.r.duplicate())
+	var old_prestige=[]
+	for q in s.players:old_cash.append(q.cash);old_resources.append(q.r.duplicate());old_prestige.append(q.p)
 	match a.t:
 		"roll":s.dice=[rng.randi_range(1,6),rng.randi_range(1,6)];s.phase="move";logline("Rolled %d + %d"%s.dice,i)
 		"move":move()
@@ -478,6 +481,8 @@ func dispatch(a:Dictionary,serial:int=-1):
 	for k in range(s.players.size()):
 		var dc=int(p(k).cash)-int(old_cash[k])
 		if dc!=0:delta.append("%s %s%dC"%[p(k).name,"+" if dc>0 else "",dc])
+		var dp=int(p(k).p)-int(old_prestige[k])
+		if dp!=0:delta.append("%s %s%dP"%[p(k).name,"+" if dp>0 else "",dp])
 		for r in range(3):
 			var dr=int(p(k).r[r])-int(old_resources[k][r])
 			if dr!=0:delta.append("%s %s%d%s"%[p(k).name,"+" if dr>0 else "",dr,RES[r]])
@@ -490,7 +495,7 @@ func end_turn():
 func round_end():
 	var winners=[]
 	for i in rank_order():
-		if eligible(i) and int(p(i).claim)==int(s.round)-1 and int(p(i).claim)>0 and not p(i).restructured:winners.append(i)
+		if surviving_claim(i):winners.append(i)
 	if not winners.is_empty():s.winner=winners[0];s.early=true;s.phase="results";return
 	if int(s.round)>=int(s.limit):s.winner=rank_order()[0];s.phase="results";return
 	for i in range(s.players.size()):

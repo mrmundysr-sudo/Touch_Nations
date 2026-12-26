@@ -47,7 +47,7 @@ func run():
 	await hit("Auction instead")
 	ck(u.g.s.phase=="auction" and u.g.actor()==us,"real USA auction opportunity")
 	var balance=int(u.g.p(us).cash)
-	await hit("Bid 20C")
+	await hit("Bid 20 Credits")
 	ck(u.g.s.pending.leader==us and u.g.s.assets[1].owner==-1 and not u.circuit.owner_badges.has(1),"standing bid does not confer ownership")
 	for i in range(3):await hit("PASS AUCTION")
 	ck(u.g.s.phase=="manage" and u.g.s.assets[1].owner==us and u.g.p(us).cash==balance-20,"USA wins after others pass and pays exact winning bid")
@@ -65,7 +65,7 @@ func run():
 	# Direct acquisition and ownership transfer use the same display, not a bid-only marker.
 	var other=(us+1)%4
 	u.g.s.turn=other;u.g.start_turn();u.g.p(other).pos=6;u.g.landing(0);u.rebuild();await frame()
-	await hit("Acquire · %dC"%u.g.board[6].price)
+	await hit("Buy · %d Credits"%u.g.board[6].price)
 	ck(badge(6,other),"gateway purchase receives buyer flag")
 	u.g.s.turn=us;u.g.management()
 	ck(u.g.dispatch({"t":"offer","to":other,"give":u.g.pack(0,[0,0,0],[1]),"take":u.g.pack(10)}),"legal transfer offer")

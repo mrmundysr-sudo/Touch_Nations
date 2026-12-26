@@ -27,3 +27,5 @@ Successful Ubuntu run: https://github.com/mrmundysr-sudo/Touch_Nations/actions/r
 Current polish installer: `godot --headless --path . --export-debug "Android arm64" build/Touch-Nations-0.1.1-arm64.apk`. Version code 2 retains original local signing certificate; CI artifact name still distinct and uses CI test key.
 
 0.1.2 illustrated tabletop: same Android signing certificate/package, versionCode 3, export path build/Touch-Nations-0.1.2-arm64.apk. Generated tile SVG source is committed; no need to rerun generator during builds.
+
+0.1.5 plain-English update: versionCode 6, same package/locally signed certificate. Export `build/Touch-Nations-0.1.5-arm64.apk` using the existing arm64 preset. CI includes `tests/clarity.gd`. Existing schema-1 saves remain supported; no rule, random or AI balance changes.

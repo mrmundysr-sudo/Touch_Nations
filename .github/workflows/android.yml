@@ -71,18 +71,19 @@ jobs:
         run: |
           godot --headless --path . --editor --import --quit
           godot --headless --path . --script tests/rules.gd
+          godot --headless --path . --script tests/clarity.gd
           godot --headless --path . --script tests/sim.gd
           godot --headless --path . --script tests/fairness.gd
       - name: Export and validate
         run: |
-          godot --headless --path . --export-debug 'Android arm64' build/Touch-Nations-0.1.4-arm64-CI.apk
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs build/Touch-Nations-0.1.4-arm64-CI.apk
-          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging build/Touch-Nations-0.1.4-arm64-CI.apk
-          sha256sum build/Touch-Nations-0.1.4-arm64-CI.apk > build/SHA256SUMS.txt
+          godot --headless --path . --export-debug 'Android arm64' build/Touch-Nations-0.1.5-arm64-CI.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs build/Touch-Nations-0.1.5-arm64-CI.apk
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging build/Touch-Nations-0.1.5-arm64-CI.apk
+          sha256sum build/Touch-Nations-0.1.5-arm64-CI.apk > build/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: Touch-Nations-arm64-CI
           path: |
-            build/Touch-Nations-0.1.4-arm64-CI.apk
+            build/Touch-Nations-0.1.5-arm64-CI.apk
             build/SHA256SUMS.txt
           retention-days: 7
